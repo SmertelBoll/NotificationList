@@ -1,0 +1,31 @@
+# Render Blueprint: the backend as one web service (Dashboard -> New -> Blueprint -> this repository).
+# Values marked "sync: false" are asked for once, when the Blueprint is first applied; secrets never go into git.
+services:
+  - type: web
+    name: notificationlist-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    # No dev dependencies: the in-memory MongoDB used by the tests would download a large binary.
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Atlas connection string with the database name (…mongodb.net/notificationlist); Atlas must allow connections from
+      # anywhere (0.0.0.0/0), as free Render services have no fixed address.
+      - key: MONGODB_URI
+        sync: false
+      # Long random strings made by Render.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Optional (may be left empty): the city in the sessions list.
+      - key: IPINFO_TOKEN
+        sync: false

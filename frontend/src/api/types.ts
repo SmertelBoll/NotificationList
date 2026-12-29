@@ -1,0 +1,47 @@
+import type { ThemeMode } from "@/theme/ThemeProvider";
+import type { LeapDay } from "@/data/birthdays";
+import type { ReminderDefaults } from "@/data/reminders";
+import type { DateFormat } from "@/utils/dates";
+
+// Profile screen; mirrors backend/models/user.js.
+export type UserSettings = ReminderDefaults & {
+  notifications: boolean;
+  showAge: boolean;
+  // One-time events among the birthdays, in the list and in the calendar.
+  showEvents: boolean;
+  leapDay: LeapDay;
+  firstDayOfWeek: number;
+  dateFormat: DateFormat;
+};
+
+export type User = {
+  id: string;
+  email: string;
+  name: string;
+  avatar: { icon: string; color: string };
+  language: string;
+  theme: ThemeMode;
+  settings: UserSettings;
+  dataEpoch: number;
+  createdAt: string;
+};
+
+export type UserPatch = Partial<Pick<User, "name" | "avatar" | "language" | "theme">> & {
+  settings?: Partial<UserSettings>;
+};
+
+export type AuthPayload = {
+  user: User;
+  sessionId: string;
+  accessToken: string;
+  refreshToken: string;
+};
+
+export type DeviceInfo = {
+  deviceId: string;
+  deviceName: string;
+  platform: "ios" | "android" | "web" | "other";
+  appVersion: string;
+};
+
+export type Language = { code: string; name: string; nativeName: string };
