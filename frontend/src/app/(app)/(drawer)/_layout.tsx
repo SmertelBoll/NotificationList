@@ -1,3 +1,4 @@
+import { useRef, type ComponentRef } from "react";
 import { View } from "react-native";
 import { Drawer } from "expo-router/drawer";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -11,11 +12,12 @@ import { DrawerContent } from "@/components/DrawerContent";
 export default function DrawerLayout() {
   const { colors } = useTheme();
   const wide = useWide();
+  const area = useRef<ComponentRef<typeof View>>(null);
   return (
-    <View style={{ flex: 1 }}>
+    <View ref={area} style={{ flex: 1 }}>
       <AboveMenu.Provider value={!wide}>
         <Drawer
-          drawerContent={(props) => (wide ? null : <DrawerContent {...props} />)}
+          drawerContent={(props) => (wide ? null : <DrawerContent {...props} swipeArea={area} />)}
           screenOptions={{
             headerShown: false,
             swipeEnabled: !wide,

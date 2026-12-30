@@ -1,3 +1,4 @@
+import type { ComponentRef, RefObject } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
@@ -8,6 +9,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { useBottomInset } from "@/utils/useBottomInset";
+import { useMenuSwipe } from "@/utils/useMenuSwipe";
 import { useSystemBack } from "@/utils/useSystemBack";
 import { AppText } from "./AppText";
 import { Avatar } from "./Avatar";
@@ -27,9 +29,11 @@ const ITEMS: { route: string; label: string; icon: Icon }[] = [
 
 const SIDEBAR_WIDTH = 280;
 
-// Slides out over the screen on a phone.
-export function DrawerContent({ state, navigation }: DrawerContentComponentProps) {
-  useSystemBack(useDrawerStatus() === "open", navigation.closeDrawer);
+// Slides out over the screen on a phone: by the button or by a swipe over `swipeArea`.
+export function DrawerContent({ state, navigation, swipeArea }: DrawerContentComponentProps & { swipeArea: RefObject<ComponentRef<typeof View> | null> }) {
+  const open = useDrawerStatus() === "open";
+  useSystemBack(open, navigation.closeDrawer);
+  useMenuSwipe(swipeArea, open, navigation.openDrawer, navigation.closeDrawer);
   const go = (route: string) => {
     navigation.navigate(route);
     navigation.closeDrawer();
