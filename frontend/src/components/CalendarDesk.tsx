@@ -18,7 +18,10 @@ import { IconButton } from "./IconButton";
 import { ScreenHeader } from "./ScreenHeader";
 
 const PANEL_WIDTH = 320;
-const LINE = 22;
+// An entry and the gap under it. Multiples of 4 stay whole pixels at Windows' 125, 150 and 175 %; anything else is
+// rounded now up, now down, and the gaps come out uneven.
+const GAP = 4;
+const LINE = 20 + GAP;
 // The day's number with the room around it.
 const NUMBER_ROOM = 38;
 
@@ -130,7 +133,7 @@ function Day({ date, isToday, picked, items, groups, lines, onPick }: DayProps) 
       accessibilityRole="button"
       accessibilityLabel={[formatDayMonth(date, lang), ...entries.map((entry) => entry.name)].join(", ")}
       aria-pressed={picked}
-      style={(state) => ({ flex: 1, padding: 4, gap: 2, overflow: "hidden", backgroundColor: picked || isHot(state) ? colors.selected : "transparent" })}
+      style={(state) => ({ flex: 1, padding: 4, gap: GAP, overflow: "hidden", backgroundColor: picked || isHot(state) ? colors.selected : "transparent" })}
     >
       <View style={{ alignSelf: "flex-start", minWidth: 26, height: 26, paddingHorizontal: 5, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: isToday ? colors.accent : "transparent" }}>
         <AppText variant="label" color={isToday ? colors.onAccent : entries.length || picked ? colors.text : colors.textSecondary}>
@@ -138,14 +141,14 @@ function Day({ date, isToday, picked, items, groups, lines, onPick }: DayProps) 
         </AppText>
       </View>
       {visible.map((entry) => (
-        <View key={entry.key} style={{ height: LINE - 2, justifyContent: "center", paddingHorizontal: 6, borderRadius: 6, backgroundColor: entry.color }}>
+        <View key={entry.key} style={{ height: LINE - GAP, justifyContent: "center", paddingHorizontal: 6, borderRadius: 6, backgroundColor: entry.color }}>
           <AppText variant="caption" numberOfLines={1} color={contrastOn(entry.color)} style={{ fontSize: 12, lineHeight: 16 }}>
             {entry.name}
           </AppText>
         </View>
       ))}
       {more > 0 && (
-        <AppText variant="caption" secondary style={{ paddingHorizontal: 6, fontSize: 12, lineHeight: LINE - 2 }}>
+        <AppText variant="caption" secondary style={{ paddingHorizontal: 6, fontSize: 12, lineHeight: LINE - GAP }}>
           +{more}
         </AppText>
       )}
