@@ -318,5 +318,11 @@
   "repeat.month3": "Alle 3 Monate",
   "repeat.month6": "Alle 6 Monate",
   "repeat.year1": "Jährlich",
-  "repeat.hint": "Das Datum oben ist das erste Mal. Mit Uhrzeit kommt die Erinnerung am Tag selbst genau dann. Tägliche Ereignisse erinnern nur am Tag selbst"
+  "repeat.hint": "Das Datum oben ist das erste Mal. Mit Uhrzeit kommt die Erinnerung am Tag selbst genau dann. Tägliche Ereignisse erinnern nur am Tag selbst",
+  "push.refused": "Der Browser hat von seinem Push-Dienst (auf Android der von Google) keine Adresse für Mitteilungen bekommen. Schalte VPN, Werbeblocker und privates DNS aus, aktualisiere Chrome und die Google Play-Dienste und versuche es erneut. Grund: {{reason}}",
+  "data.import": "Daten importieren",
+  "data.importHint": "Ergänzt aus einem Backup, was hier fehlt, und ändert sonst nichts",
+  "data.importFound": "Hinzugefügt werden: Personen – {{people}}, Ereignisse – {{events}}, Gruppen – {{groups}}. Vorhandenes bleibt unverändert",
+  "data.importNothing": "Alles aus dieser Datei ist schon hier",
+  "data.imported": "Daten hinzugefügt"
 }

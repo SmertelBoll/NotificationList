@@ -320,5 +320,11 @@
   "repeat.month3": "A cada 3 meses",
   "repeat.month6": "A cada 6 meses",
   "repeat.year1": "Todos os anos",
-  "repeat.hint": "A data acima é a primeira vez. Com hora definida, o lembrete do próprio dia chega nessa hora. Os eventos diários lembram só no próprio dia"
+  "repeat.hint": "A data acima é a primeira vez. Com hora definida, o lembrete do próprio dia chega nessa hora. Os eventos diários lembram só no próprio dia",
+  "push.refused": "O navegador não obteve um endereço para notificações do seu serviço push (no Android, o do Google). Desative VPN, bloqueador de anúncios e DNS privado, atualize o Chrome e o Google Play Services e tente de novo. Motivo: {{reason}}",
+  "data.import": "Importar dados",
+  "data.importHint": "Adiciona de um backup o que falta aqui, sem mudar mais nada",
+  "data.importFound": "Serão adicionados: pessoas – {{people}}, eventos – {{events}}, grupos – {{groups}}. O que já existe não muda",
+  "data.importNothing": "Tudo deste arquivo já está aqui",
+  "data.imported": "Dados adicionados"
 }

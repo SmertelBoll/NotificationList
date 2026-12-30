@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { router, useNavigation } from "expo-router";
+import { router, useFocusEffect, useNavigation } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useI18n } from "@/i18n/I18nProvider";
+import { paintTop } from "@/theme/browserTheme";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { useWide } from "@/utils/useWide";
@@ -34,6 +35,8 @@ export function ScreenHeader({ title, center, left: button = "menu", onBack, rig
   const navigation = useNavigation();
   // The menu is always open there.
   const left = useWide() && button === "menu" ? "none" : button;
+
+  useFocusEffect(useCallback(() => paintTop(colors.surface), [colors.surface]));
 
   const onLeft = () => {
     if (left === "menu") navigation.dispatch({ type: "OPEN_DRAWER" });

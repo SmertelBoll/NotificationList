@@ -320,5 +320,11 @@
   "repeat.month3": "Ogni 3 mesi",
   "repeat.month6": "Ogni 6 mesi",
   "repeat.year1": "Ogni anno",
-  "repeat.hint": "La data sopra è la prima volta. Se c'è un'ora, il promemoria del giorno stesso arriva proprio allora. Gli eventi quotidiani avvisano solo il giorno stesso"
+  "repeat.hint": "La data sopra è la prima volta. Se c'è un'ora, il promemoria del giorno stesso arriva proprio allora. Gli eventi quotidiani avvisano solo il giorno stesso",
+  "push.refused": "Il browser non ha ottenuto un indirizzo per le notifiche dal suo servizio push (su Android quello di Google). Disattiva VPN, blocco pubblicità e DNS privato, aggiorna Chrome e Google Play Services e riprova. Motivo: {{reason}}",
+  "data.import": "Importa dati",
+  "data.importHint": "Aggiunge da un backup ciò che qui manca, senza cambiare altro",
+  "data.importFound": "Verranno aggiunti: persone – {{people}}, eventi – {{events}}, gruppi – {{groups}}. Ciò che c'è già non cambia",
+  "data.importNothing": "Tutto il contenuto di questo file è già qui",
+  "data.imported": "Dati aggiunti"
 }

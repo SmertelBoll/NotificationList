@@ -9,7 +9,7 @@ const FILES = "files";
 const PAGE_KEY = "/";
 const VERSIONS_KEY = "/versions";
 // Small files with constant names: from the network, else the stored copy.
-const CONSTANT = ["/manifest.webmanifest", "/favicon.ico", "/icons/icon-192.png", "/icons/badge.png"];
+const CONSTANT = ["/manifest.webmanifest", "/manifest-light.webmanifest", "/favicon.ico", "/icons/icon-192.png", "/icons/badge.png"];
 // How long to wait for the network before showing the stored page.
 const PAGE_WAIT_MS = 4000;
 

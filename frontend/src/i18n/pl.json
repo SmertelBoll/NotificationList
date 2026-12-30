@@ -334,5 +334,11 @@
   "repeat.month3": "Co 3 miesiące",
   "repeat.month6": "Co pół roku",
   "repeat.year1": "Co rok",
-  "repeat.hint": "Data powyżej to pierwszy raz. Jeśli podano godzinę, przypomnienie w dniu wydarzenia przyjdzie właśnie wtedy. Codzienne wydarzenia przypominają tylko w danym dniu"
+  "repeat.hint": "Data powyżej to pierwszy raz. Jeśli podano godzinę, przypomnienie w dniu wydarzenia przyjdzie właśnie wtedy. Codzienne wydarzenia przypominają tylko w danym dniu",
+  "push.refused": "Przeglądarka nie dostała adresu do powiadomień od swojej usługi push (na Androidzie to usługa Google). Wyłącz VPN, blokadę reklam i prywatny DNS, zaktualizuj Chrome i Usługi Google Play i spróbuj ponownie. Powód: {{reason}}",
+  "data.import": "Importuj dane",
+  "data.importHint": "Dodaje z kopii to, czego tu brakuje, i niczego nie zmienia",
+  "data.importFound": "Zostanie dodane: osoby – {{people}}, wydarzenia – {{events}}, grupy – {{groups}}. To, co już jest, się nie zmieni",
+  "data.importNothing": "Wszystko z tego pliku już tu jest",
+  "data.imported": "Dodano dane"
 }

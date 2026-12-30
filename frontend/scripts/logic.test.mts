@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { ageOn, birthdayIn, dayMarks, daysBetween, initialOf, isMilestone, isPast, nextBirthday, occasionsOfYear, upcomingMonths } from "../src/data/birthdays.ts";
 import { personPlan, planMoments, planOf, planReminders, PRESETS } from "../src/data/reminders.ts";
+import { planImport } from "../src/data/importing.ts";
 import { datesOf, nextDate, REPEATS } from "../src/data/repeats.ts";
 import type { EventItem, Group, Person } from "../src/data/types.ts";
 
@@ -111,4 +112,24 @@ describe("reminders", () => {
     assert.equal(new Set(list.map((r) => r.id)).size, 60);
   });
   it("preset days are valid", () => PRESETS.forEach((p) => assert.ok(p.days.every((d, i) => d >= 0 && (i === 0 || d < p.days[i - 1])))));
+});
+
+describe("import", () => {
+  it("adds only what isn't here, under new ids, and drops what the server would refuse", () => {
+    let next = 0;
+    const family: Group = { id: "old", name: "Family", icon: "home", color: "#42a5f5", reminder: null };
+    const file = {
+      groups: [family, { ...family, id: "w", name: "Work" }],
+      people: [person(), person({ id: "x", name: "Іван", groupId: "old" }), person({ id: "z", name: "Марія", groupId: "w" }), person({ name: "Bad", day: 31, month: 2 }), { name: 5 }],
+      events: [event(), event({ title: "Gym", repeat: { unit: "week", every: 1 } }), event({ title: "Bad", date: "2026-02-30" })],
+    };
+    const here = { groups: [{ ...family, id: "mine", name: "family " }], people: [person({ id: "own" })], events: [event({ id: "own" })] };
+    const found = planImport(file, here, () => `n${(next += 1)}`);
+    assert.deepEqual(found.groups.map((g) => g.name), ["Work"]);
+    assert.deepEqual(found.people.map((p) => [p.name, p.groupId]), [["Іван", "mine"], ["Марія", found.groups[0].id]]);
+    assert.deepEqual(found.events.map((e) => [e.title, e.repeat?.unit]), [["Gym", "week"]]);
+    const again = { groups: [...here.groups, ...found.groups], people: [...here.people, ...found.people], events: [...here.events, ...found.events] };
+    assert.deepEqual(planImport(file, again, () => "n"), { groups: [], people: [], events: [] });
+    assert.deepEqual(planImport({ people: "x" }, here, () => "n"), { groups: [], people: [], events: [] });
+  });
 });

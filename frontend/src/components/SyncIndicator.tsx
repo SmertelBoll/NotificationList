@@ -21,7 +21,7 @@ const formatTime = (iso: string, lang: string, dateFormat: DateFormat) => {
   return `${formatNumericDate(toLocalDate(date), dateFormat)}, ${time}`;
 };
 
-// Spec 4.1: "Synced / N waiting / Sync error" at the bottom of the side menu. Tapping it syncs now.
+// Spec 4.1: "Synced / N waiting / Sync error" at the bottom of the side menu and in the profile. Tapping it syncs now.
 export function SyncIndicator() {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
@@ -52,7 +52,7 @@ export function SyncIndicator() {
       onPress={() => requestSync()}
       accessibilityRole="button"
       accessibilityHint={t("sync.retry")}
-      style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.md }}
+      style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}
     >
       {status === "syncing" ? (
         <ActivityIndicator size="small" color={colors.textSecondary} />

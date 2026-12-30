@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import type { IconName } from "@/constants/appearance";
 import { useI18n } from "@/i18n/I18nProvider";
-import { applyBrowserBottom } from "@/theme/browserTheme";
+import { paintBottom } from "@/theme/browserTheme";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { AppText } from "./AppText";
@@ -28,8 +28,8 @@ export function BottomMenu() {
   // The phone's own bar under the menu takes the menu's color where the browser lets it (forms have no menu).
   const onTop = SCREENS.includes(path);
   useEffect(() => {
-    applyBrowserBottom(onTop ? colors.surface : null, colors.background);
-    return () => applyBrowserBottom(null, colors.background);
+    paintBottom(onTop ? colors.surface : null);
+    return () => paintBottom(null);
   }, [onTop, colors]);
 
   return (

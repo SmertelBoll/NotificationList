@@ -320,5 +320,11 @@
   "repeat.month3": "Cada 3 meses",
   "repeat.month6": "Cada 6 meses",
   "repeat.year1": "Cada año",
-  "repeat.hint": "La fecha de arriba es la primera vez. Si hay hora, el aviso del mismo día llega justo entonces. Los eventos diarios avisan solo el mismo día"
+  "repeat.hint": "La fecha de arriba es la primera vez. Si hay hora, el aviso del mismo día llega justo entonces. Los eventos diarios avisan solo el mismo día",
+  "push.refused": "El navegador no obtuvo una dirección para las notificaciones de su servicio push (en Android, el de Google). Desactiva la VPN, el bloqueador de anuncios y el DNS privado, actualiza Chrome y los servicios de Google Play e inténtalo de nuevo. Motivo: {{reason}}",
+  "data.import": "Importar datos",
+  "data.importHint": "Añade de una copia lo que falta aquí y no cambia nada más",
+  "data.importFound": "Se añadirán: personas – {{people}}, eventos – {{events}}, grupos – {{groups}}. Lo que ya está no cambiará",
+  "data.importNothing": "Todo lo de este archivo ya está aquí",
+  "data.imported": "Datos añadidos"
 }

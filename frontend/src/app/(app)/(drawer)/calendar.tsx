@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, ScrollView, View } from "react-native";
+import { useFocusEffect, usePathname } from "expo-router";
 import { occasionsOfYear, type Occasion } from "@/data/birthdays";
 import { useCollection } from "@/data/hooks";
 import { useGroupMap, useSettings, useToday } from "@/data/look";
@@ -23,6 +24,8 @@ import { withSkeleton } from "@/components/withSkeleton";
 // From January of last year to December five years ahead.
 const YEARS_BACK = 1;
 const YEARS_AHEAD = 5;
+
+const MENU_SCREENS = ["/", "/groups", "/archive", "/profile"];
 
 type Month = { key: string; year: number; month: number };
 
@@ -59,6 +62,22 @@ function CalendarScreen() {
     });
   }, [months, firstDayOfWeek]);
   const currentIndex = YEARS_BACK * 12 + Number(today.slice(5, 7)) - 1;
+
+  // Opened again from the menu: back at today. After a form opened from here the place stays.
+  const path = usePathname();
+  const left = useRef(false);
+  useEffect(() => {
+    if (MENU_SCREENS.includes(path)) left.current = true;
+  }, [path]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!left.current) return;
+      left.current = false;
+      // Once the screen is shown: a hidden list doesn't scroll.
+      const frame = requestAnimationFrame(() => list.current?.scrollToIndex({ index: currentIndex, animated: false }));
+      return () => cancelAnimationFrame(frame);
+    }, [currentIndex])
+  );
 
   const byDate = useMemo(() => {
     const map = new Map<string, Occasion[]>();

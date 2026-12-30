@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useI18n } from "@/i18n/I18nProvider";
+import { paintTop } from "@/theme/browserTheme";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { useWide, WINDOW_WIDTH } from "@/utils/useWide";
@@ -27,6 +28,7 @@ export function FullScreenModal({
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const wide = useWide();
+  useEffect(() => (visible && !wide ? paintTop(colors.surface) : undefined), [visible, wide, colors.surface]);
 
   return (
     <AppModal visible={visible} animationType={wide ? "fade" : "slide"} transparent={wide} onRequestClose={onClose}>

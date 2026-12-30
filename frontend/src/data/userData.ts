@@ -1,10 +1,12 @@
+import * as Crypto from "expo-crypto";
 import { strFromU8, strToU8 } from "fflate";
 import { api } from "@/api/client";
 import type { User } from "@/api/types";
 import { fileDate } from "@/utils/files";
 import { buildXlsx, XLSX_MIME, type Cell } from "@/utils/xlsx";
 import { repeatId } from "./repeats";
-import { getSnapshot, setMeta, wipeLocal } from "./store";
+import { planImport } from "./importing";
+import { getSnapshot, saveEntities, setMeta, wipeLocal } from "./store";
 import { requestSync } from "./sync";
 import { COLLECTIONS, type Collection, type EntityMap } from "./types";
 
@@ -80,6 +82,17 @@ export const restoreBackup = async ({ schemaVersion, collections, settings }: Ba
   const { user } = await api.post<{ user: User }>("/data/restore", { schemaVersion, collections, settings }, { timeoutMs: RESTORE_TIMEOUT_MS });
   await startOver(user);
   return user;
+};
+
+// What of a backup isn't here yet, and adding it. Works offline: the records sync like any others. Groups go before the
+// people in them. Stopped halfway, the same file can be imported again: it adds the rest.
+export const readImport = ({ collections }: BackupFile) =>
+  planImport(collections, { groups: getSnapshot("groups"), people: getSnapshot("people"), events: getSnapshot("events") }, () => Crypto.randomUUID());
+
+export const runImport = async ({ groups, people, events }: ReturnType<typeof readImport>) => {
+  await saveEntities("groups", groups);
+  await saveEntities("people", people);
+  await saveEntities("events", events);
 };
 
 // People, groups and events go; the account and settings stay.

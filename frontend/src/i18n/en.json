@@ -318,5 +318,11 @@
   "repeat.month3": "Every 3 months",
   "repeat.month6": "Every 6 months",
   "repeat.year1": "Every year",
-  "repeat.hint": "The date above is the first time. With a time set, the reminder on the day comes at that very time. Daily events remind only on the day"
+  "repeat.hint": "The date above is the first time. With a time set, the reminder on the day comes at that very time. Daily events remind only on the day",
+  "push.refused": "The browser couldn’t get an address for notifications from its push service (Google’s on Android). Turn off VPN, ad blocker and private DNS, update Chrome and Google Play services, and try again. Reason: {{reason}}",
+  "data.import": "Import data",
+  "data.importHint": "Adds what’s missing here from a backup and changes nothing else",
+  "data.importFound": "Will be added: people – {{people}}, events – {{events}}, groups – {{groups}}. What’s already here stays as it is",
+  "data.importNothing": "Everything in this file is already here",
+  "data.imported": "Data added"
 }

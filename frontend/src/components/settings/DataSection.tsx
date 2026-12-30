@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
-import { BackupFileError, createBackup, deleteAllData, exportToExcel, readBackup, restoreBackup } from "@/data/userData";
+import { BackupFileError, createBackup, deleteAllData, exportToExcel, readBackup, readImport, restoreBackup, runImport } from "@/data/userData";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
@@ -13,14 +13,15 @@ import { useDeliverFile } from "@/utils/useDeliverFile";
 import { AppText } from "../AppText";
 import { useDialog } from "../AppDialog";
 import { whileBlocking } from "../BlockingOverlay";
+import { SyncIndicator } from "../SyncIndicator";
 import { useToast } from "../Toast";
 import { SettingsCard, SettingsLink } from "./SettingsCard";
 
 const DELETE_COUNTDOWN_S = 10;
 
-type Job = "backup" | "restore" | "excel" | "delete";
+type Job = "backup" | "import" | "restore" | "excel" | "delete";
 
-// Profile -> Data. Backup and Excel work offline; restoring and deleting need the internet.
+// Profile -> Data. Backup, import and Excel work offline; restoring and deleting need the internet.
 export function DataSection() {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
@@ -64,6 +65,25 @@ export function DataSection() {
       const file = createBackup(user);
       step("save");
       await deliver(file);
+    });
+
+  const importFile = () =>
+    run("import", async (step) => {
+      step("pick");
+      const file = await pickFile(["*/*"]);
+      if (!file) return;
+      step("read");
+      const found = readImport(readBackup(file.bytes));
+      if (!found.groups.length && !found.people.length && !found.events.length) return toast.show(t("data.importNothing"));
+      const ok = await dialog.confirm({
+        title: t("data.import"),
+        message: t("data.importFound", { people: found.people.length, events: found.events.length, groups: found.groups.length }),
+        confirmText: t("common.add"),
+      });
+      if (!ok) return;
+      step("save");
+      await runImport(found);
+      toast.show(t("data.imported"));
     });
 
   const restore = () =>
@@ -126,10 +146,12 @@ export function DataSection() {
 
   return (
     <SettingsCard title={t("settings.data")} flush>
-      {link("backup", { icon: "archive-arrow-down-outline", label: t("data.backup"), hint: t("data.backupHint"), onPress: backup })}
-      {link("restore", { icon: "archive-arrow-up-outline", label: t("data.restore"), hint: t("data.restoreHint"), onPress: restore })}
+      <SyncIndicator />
+      {link("backup", { icon: "tray-arrow-down", label: t("data.backup"), hint: t("data.backupHint"), onPress: backup })}
+      {link("import", { icon: "tray-arrow-up", label: t("data.import"), hint: t("data.importHint"), onPress: importFile })}
+      {link("restore", { icon: "backup-restore", label: t("data.restore"), hint: t("data.restoreHint"), onPress: restore })}
       {link("excel", { icon: "microsoft-excel", label: t("data.excel"), hint: t("data.excelHint"), onPress: excel })}
-      {link("delete", { icon: "delete-forever-outline", label: t("data.delete"), hint: t("data.deleteHint"), onPress: removeAll, danger: true })}
+      {link("delete", { icon: "delete-sweep-outline", label: t("data.delete"), hint: t("data.deleteHint"), onPress: removeAll, danger: true })}
       <AppText variant="caption" secondary style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
         {t("data.onlineNote")}
       </AppText>

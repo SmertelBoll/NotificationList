@@ -3,7 +3,7 @@ import { AppState, View } from "react-native";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
 import { useI18n } from "@/i18n/I18nProvider";
-import { disablePush, enablePush, getPushState, sendTestPush, type PushState } from "@/notifications/push";
+import { disablePush, enablePush, getPushState, PushRefusedError, sendTestPush, type PushState } from "@/notifications/push";
 import { useTheme } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 import { AppText } from "../AppText";
@@ -23,6 +23,9 @@ export function DeviceNotifications() {
   const [state, setState] = useState<PushState | null>(null);
   const [busy, setBusy] = useState<"switch" | "test" | null>(null);
 
+  // Stays on the screen: what to try, and the browser's own words.
+  const [problem, setProblem] = useState<string | null>(null);
+
   const check = useCallback(() => {
     getPushState(userId).then(setState).catch(() => setState("unsupported"));
   }, [userId]);
@@ -37,11 +40,14 @@ export function DeviceNotifications() {
 
   const run = async (what: "switch" | "test", work: () => Promise<unknown>) => {
     setBusy(what);
+    setProblem(null);
     try {
       await work();
     } catch (error) {
       console.warn("push:", error);
-      toast.show(t(error instanceof ApiError ? error.code : "push.failed"), { kind: "error" });
+      if (error instanceof PushRefusedError) setProblem(t("push.refused", { reason: error.message }));
+      else if (error instanceof ApiError) toast.show(t(error.code), { kind: "error" });
+      else setProblem(`${t("push.failed")} (${error instanceof Error ? `${error.name}: ${error.message}` : String(error)})`);
     } finally {
       setBusy(null);
       check();
@@ -67,6 +73,11 @@ export function DeviceNotifications() {
           if (!busy) run("switch", async () => (value ? setState(await enablePush(userId)) : disablePush()));
         }}
       />
+      {problem && (
+        <AppText variant="caption" color={colors.danger} selectable>
+          {problem}
+        </AppText>
+      )}
       <AppText variant="caption" secondary>
         {t("push.deviceHint")}
       </AppText>

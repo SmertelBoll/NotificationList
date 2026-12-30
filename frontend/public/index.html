@@ -8,6 +8,7 @@
     <title>%WEB_TITLE%</title>
     <meta name="description" content="Birthdays and events with reminders" />
     <meta name="robots" content="noindex" />
+    <!-- Kept in step with the app's own theme by src/theme/browserTheme.web.ts, as is the color of the status bar. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#FAF8FF" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)" />
@@ -49,6 +50,16 @@
         body {
           background: #363636;
         }
+      }
+      /* Fields the browser filled in: its own pale blue is cut down to the letters, and the letters take the app's color
+         (--text, src/theme/browserTheme.web.ts). */
+      input:autofill,
+      input:autofill:hover,
+      input:autofill:focus {
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        -webkit-text-fill-color: var(--text) !important;
+        caret-color: var(--text);
       }
       /* Keyboard: where the focus is. The mouse and touch show nothing extra. */
       :focus-visible {

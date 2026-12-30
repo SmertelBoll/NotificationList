@@ -5,7 +5,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { AppText } from "../AppText";
 
-// flush: no inner padding, for a card of SettingsLink rows, so a pressed row lights up edge to edge.
+// flush: no padding at the sides, for a card of SettingsLink rows, so a pressed row lights up edge to edge.
 export function SettingsCard({ title, children, flush }: { title: string; children: ReactNode; flush?: boolean }) {
   const { colors } = useTheme();
   return (
@@ -16,7 +16,7 @@ export function SettingsCard({ title, children, flush }: { title: string; childr
           backgroundColor: colors.surface,
           borderRadius: radius.md,
           overflow: "hidden",
-          ...(flush ? {} : { padding: spacing.md, gap: spacing.md }),
+          ...(flush ? { paddingVertical: spacing.sm } : { padding: spacing.md, gap: spacing.md }),
         }}
       >
         {children}

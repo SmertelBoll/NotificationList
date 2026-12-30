@@ -30,6 +30,27 @@ const sameKey = (subscription: PushSubscription, key: Uint8Array) => {
   return own !== null && String(new Uint8Array(own)) === String(key);
 };
 
+// The browser didn't get an address from its push service (Google's on Android). Nothing the server could know about.
+export class PushRefusedError extends Error {}
+
+const ATTEMPTS = 3;
+const PAUSE_MS = 1500;
+
+// On phones the push service often fails once and works a moment later.
+const newSubscription = async (pushManager: PushManager, applicationServerKey: Uint8Array<ArrayBuffer>) => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+    } catch (error) {
+      const { name, message } = error as Error;
+      if (attempt === ATTEMPTS) throw new PushRefusedError(`${name}: ${message}`);
+      // A half-made one, or one for other keys, would stand in the way.
+      await pushManager.getSubscription().then((old) => old?.unsubscribe()).catch(() => {});
+      await new Promise((resolve) => setTimeout(resolve, PAUSE_MS * attempt));
+    }
+  }
+};
+
 const subscribe = async (userId: string, fresh: boolean) => {
   const { publicKey } = await api.get<{ publicKey: string }>("/push/key");
   const key = toBytes(publicKey);
@@ -40,7 +61,7 @@ const subscribe = async (userId: string, fresh: boolean) => {
     await subscription.unsubscribe();
     subscription = null;
   }
-  subscription ??= await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  subscription ??= await newSubscription(pushManager, key);
   const { endpoint, keys } = subscription.toJSON();
   const { deviceId } = await getDeviceInfo();
   await api.put("/push/subscription", { deviceId, endpoint, keys, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });

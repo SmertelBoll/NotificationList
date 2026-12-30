@@ -147,10 +147,10 @@ function ProfileScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScreenHeader title={t("nav.profile")} />
       <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.md, gap: spacing.lg, paddingBottom: bottomSpace }}>
-        <View style={{ alignItems: "center", gap: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg }}>
+        <View style={{ alignItems: "center", gap: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, paddingBottom: editing ? spacing.lg : spacing.sm }}>
           <Avatar icon={values.icon} color={values.color} size={88} />
-          <AppText variant="title">{values.name.trim() || user.name}</AppText>
-          <AppText secondary>{user.email}</AppText>
+          <AppText variant="title" style={{ textAlign: "center" }}>{values.name.trim() || user.name}</AppText>
+          <AppText secondary style={{ textAlign: "center" }}>{user.email}</AppText>
           {!editing && <Button title={t("common.edit")} icon="pencil-outline" variant="text" onPress={() => setEditing(true)} />}
         </View>
 
