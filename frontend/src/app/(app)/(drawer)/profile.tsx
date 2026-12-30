@@ -219,9 +219,11 @@ function ProfileScreen() {
           <SettingsLink icon="cellphone-link" label={t("sessions.title")} hint={t("sessions.hint")} onPress={() => router.push("/sessions")} />
         </SettingsCard>
 
-        <Button title={t("settings.reset")} icon="restore" variant="secondary" onPress={resetAll} />
-        <Button title={t("profile.logout")} icon="logout" variant="secondary" onPress={logout} />
-        <Button title={t("profile.deleteAccount")} icon="delete-outline" variant="danger" onPress={remove} loading={deleting} />
+        <View style={{ gap: spacing.sm }}>
+          <Button title={t("settings.reset")} icon="restore" variant="secondary" onPress={resetAll} />
+          <Button title={t("profile.logout")} icon="logout" variant="secondary" onPress={logout} />
+          <Button title={t("profile.deleteAccount")} icon="delete-outline" variant="danger" onPress={remove} loading={deleting} />
+        </View>
 
         <AppText variant="caption" secondary selectable style={{ textAlign: "center" }}>
           {t("profile.accountId", { id: user.id })}

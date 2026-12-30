@@ -19,6 +19,8 @@ export const entitySchemas = {
       day: z.number().int().min(1).max(31),
       month: z.number().int().min(1).max(12),
       year: z.number().int().min(1900).max(2200).nullable().default(null),
+      // null: the group's color, or one the app picks.
+      color: color.nullable().default(null),
       groupId: id.nullable().default(null),
       // null: as in the group, or the user's default.
       reminder: reminderPlan.nullable().default(null),

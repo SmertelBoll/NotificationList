@@ -120,13 +120,13 @@ describe("import", () => {
     const family: Group = { id: "old", name: "Family", icon: "home", color: "#42a5f5", reminder: null };
     const file = {
       groups: [family, { ...family, id: "w", name: "Work" }],
-      people: [person(), person({ id: "x", name: "Іван", groupId: "old" }), person({ id: "z", name: "Марія", groupId: "w" }), person({ name: "Bad", day: 31, month: 2 }), { name: 5 }],
+      people: [person(), person({ id: "x", name: "Іван", groupId: "old", color: "#123456" }), person({ id: "z", name: "Марія", groupId: "w" }), person({ name: "Bad", day: 31, month: 2 }), { name: 5 }],
       events: [event(), event({ title: "Gym", repeat: { unit: "week", every: 1 } }), event({ title: "Bad", date: "2026-02-30" })],
     };
     const here = { groups: [{ ...family, id: "mine", name: "family " }], people: [person({ id: "own" })], events: [event({ id: "own" })] };
     const found = planImport(file, here, () => `n${(next += 1)}`);
     assert.deepEqual(found.groups.map((g) => g.name), ["Work"]);
-    assert.deepEqual(found.people.map((p) => [p.name, p.groupId]), [["Іван", "mine"], ["Марія", found.groups[0].id]]);
+    assert.deepEqual(found.people.map((p) => [p.name, p.groupId, p.color]), [["Іван", "mine", "#123456"], ["Марія", found.groups[0].id, null]]);
     assert.deepEqual(found.events.map((e) => [e.title, e.repeat?.unit]), [["Gym", "week"]]);
     const again = { groups: [...here.groups, ...found.groups], people: [...here.people, ...found.people], events: [...here.events, ...found.events] };
     assert.deepEqual(planImport(file, again, () => "n"), { groups: [], people: [], events: [] });

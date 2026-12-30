@@ -40,19 +40,20 @@ function Swatch({ color, selected, onPress, size = SWATCH }: { color: string; se
   );
 }
 
-// Colors the user actually picked, newest first (from their groups and events, so they follow the account to
+// Colors the user actually picked, newest first (from their groups, people and events, so they follow the account to
 // other devices), then the defaults. The current value is always in the rows.
 const useRecentColors = (value: string) => {
   const groups = useCollection("groups");
+  const people = useCollection("people");
   const events = useCollection("events");
   return useMemo(() => {
     // A record saved offline has no server time yet: it's the newest.
-    const used = [...groups, ...events]
-      .map((record) => ({ color: record.color.toLowerCase(), at: record.updatedAt ?? "9999" }))
+    const used = [...groups, ...people, ...events]
+      .flatMap((record) => (record.color ? [{ color: record.color.toLowerCase(), at: record.updatedAt ?? "9999" }] : []))
       .sort((a, b) => b.at.localeCompare(a.at))
       .map((entry) => entry.color);
     return [...new Set([value.toLowerCase(), ...used, ...QUICK_COLORS])].slice(0, QUICK_COLOR_COUNT - 1);
-  }, [groups, events, value]);
+  }, [groups, people, events, value]);
 };
 
 // Spec 2.9 ColorPicker: a row of colors and "more", which opens pages of shades (swipe sideways) with a #RRGGBB

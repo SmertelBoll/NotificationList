@@ -115,6 +115,7 @@ function EventForm({ initial, existing }: { initial: FormValues; existing: Event
           </View>
         )}
         <TextField label={t("event.title")} value={values.title} onChangeText={(title) => set({ title })} maxLength={80} error={submitted && titleError ? t(titleError) : undefined} />
+        <ColorPicker label={t("profile.color")} value={values.color} onChange={(color) => set({ color })} />
         <View style={{ gap: spacing.xs }}>
           <DateField label={t("event.date")} value={values.date} onChange={(date) => set({ date })} />
           {/* The field itself says "Today". */}
@@ -153,7 +154,6 @@ function EventForm({ initial, existing }: { initial: FormValues; existing: Event
           onChange={(reminder) => set({ reminder })}
           inherited={{ label: t("reminders.asDefault"), plan: settings.eventReminder }}
         />
-        <ColorPicker label={t("profile.color")} value={values.color} onChange={(color) => set({ color })} />
         <TextField
           label={t("common.note")}
           value={values.note}

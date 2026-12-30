@@ -25,6 +25,8 @@ export type Person = Base & {
   day: number;
   month: number;
   year: number | null;
+  // Absent or null: the group's color, or one picked from the id.
+  color?: string | null;
   groupId: string | null;
   // null: as in the group, or the user's default.
   reminder: ReminderPlan | null;

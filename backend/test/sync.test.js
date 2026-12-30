@@ -26,11 +26,12 @@ after(stopServer);
 
 describe("push and pull", () => {
   it("applies a batch and returns it from the cursor", async () => {
-    const res = await push(anna, [up("groups", "g1", group()), up("people", "p1", person({ groupId: "g1", reminder: plan })), up("events", "e1", event())]);
+    const res = await push(anna, [up("groups", "g1", group()), up("people", "p1", person({ groupId: "g1", color: "#ef5350", reminder: plan })), up("events", "e1", event())]);
     assert.deepEqual(res.body.results.map((r) => r.status), ["applied", "applied", "applied"]);
     const { body } = await pull(anna);
     assert.deepEqual(body.changes.map((c) => c.id), ["g1", "p1", "e1"]);
     assert.deepEqual(body.changes[1].data.reminder, plan);
+    assert.equal(body.changes[1].data.color, "#ef5350");
     assert.equal(body.changes[1].data.userId, undefined);
     assert.equal((await pull(anna, body.cursor)).body.changes.length, 0);
   });

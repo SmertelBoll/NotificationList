@@ -55,6 +55,7 @@ export const planImport = (file: Partial<Record<keyof Records, unknown>>, here: 
     if (!isName(name, 80) || !isInteger(month, 1, 12) || !isInteger(day, 1, new Date(year ?? 2000, month, 0).getDate())) continue;
     const person: Person = {
       id: newId(), name: name.trim(), day, month, year,
+      color: isColor(raw.color) ? raw.color : null,
       groupId: moved.get(raw.groupId) ?? null,
       reminder: readPlan(raw.reminder),
       note: isText(raw.note, 2000) ? raw.note : "",

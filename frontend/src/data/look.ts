@@ -34,8 +34,9 @@ export const useGroupMap = () => {
   return useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
 };
 
-// A person takes the color of their group; without one, a steady color picked from the id.
-export const personColor = (person: Pick<Person, "id" | "groupId">, groups: Map<string, Group>) => {
+// A person has their own color or takes that of their group; without one, a steady color picked from the id.
+export const personColor = (person: Pick<Person, "id" | "color" | "groupId">, groups: Map<string, Group>) => {
+  if (person.color) return person.color;
   const group = person.groupId ? groups.get(person.groupId) : undefined;
   if (group) return group.color;
   let hash = 0;

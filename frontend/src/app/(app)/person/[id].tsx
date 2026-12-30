@@ -3,9 +3,10 @@ import { View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Crypto from "expo-crypto";
+import { DEFAULT_COLOR } from "@/constants/appearance";
 import { ageOn, nextBirthday } from "@/data/birthdays";
 import { useCollection, useRecord } from "@/data/hooks";
-import { useGroupMap, useSettings, useToday } from "@/data/look";
+import { personColor, useGroupMap, useSettings, useToday } from "@/data/look";
 import { removeEntity, saveEntity } from "@/data/store";
 import type { Person, ReminderPlan } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -21,6 +22,7 @@ import { AppText } from "@/components/AppText";
 import { useDialog } from "@/components/AppDialog";
 import { BottomActionButton } from "@/components/BottomActionButton";
 import { Chip } from "@/components/Chip";
+import { ColorPicker } from "@/components/ColorPicker";
 import { BirthdayFields, birthdayProblem, type BirthdayDraft } from "@/components/form/BirthdayFields";
 import { DeleteButton } from "@/components/form/DeleteButton";
 import { ReminderField } from "@/components/form/ReminderField";
@@ -30,7 +32,7 @@ import { TextField } from "@/components/TextField";
 import { ToggleRow } from "@/components/ToggleRow";
 import { withSkeleton } from "@/components/withSkeleton";
 
-type FormValues = { name: string; birthday: BirthdayDraft; groupId: string | null; reminder: ReminderPlan | null; note: string; doneYear: number | null };
+type FormValues = { name: string; birthday: BirthdayDraft; color: string | null; groupId: string | null; reminder: ReminderPlan | null; note: string; doneYear: number | null };
 
 // Create ("new", with the day and month when added from the calendar) and edit share one form.
 function PersonScreen() {
@@ -43,6 +45,7 @@ function PersonScreen() {
       month: String(existing?.month ?? params.month ?? ""),
       year: String(existing?.year ?? ""),
     },
+    color: existing?.color ?? null,
     groupId: existing?.groupId ?? params.groupId ?? null,
     reminder: existing?.reminder ?? null,
     note: existing?.note ?? "",
@@ -77,6 +80,9 @@ function PersonForm({ initial, existing }: { initial: FormValues; existing: Pers
   const sortedGroups = useMemo(() => [...groups].sort((a, b) => a.name.localeCompare(b.name)), [groups]);
   const group = values.groupId ? groupMap.get(values.groupId) : undefined;
 
+  // Until one is picked: the group's; someone added before colors could be picked keeps theirs.
+  const usualColor = group?.color ?? (existing ? personColor({ id: existing.id, groupId: null }, groupMap) : DEFAULT_COLOR);
+
   const numbers = { day: Number(values.birthday.day), month: Number(values.birthday.month), year: values.birthday.year ? Number(values.birthday.year) : null };
   const next = dateError ? null : nextBirthday(numbers, today, settings.leapDay);
   const nextYear = next ? Number(next.slice(0, 4)) : null;
@@ -93,6 +99,7 @@ function PersonForm({ initial, existing }: { initial: FormValues; existing: Pers
           id: existing?.id ?? Crypto.randomUUID(),
           name: values.name.trim(),
           ...numbers,
+          color: values.color ?? (group || existing ? null : DEFAULT_COLOR),
           groupId: group?.id ?? null,
           reminder: values.reminder,
           note: values.note.trim(),
@@ -135,13 +142,15 @@ function PersonForm({ initial, existing }: { initial: FormValues; existing: Pers
         <View style={{ gap: spacing.sm }}>
           <AppText variant="label">{t("person.group")}</AppText>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-            <Chip label={t("person.noGroup")} active={!group} onPress={() => set({ groupId: null })} />
+            <Chip label={t("person.noGroup")} active={!group} onPress={() => set({ groupId: null, color: null })} />
             {sortedGroups.map((item) => (
-              <Chip key={item.id} label={item.name} dot={item.color} active={item.id === group?.id} onPress={() => set({ groupId: item.id })} />
+              <Chip key={item.id} label={item.name} dot={item.color} active={item.id === group?.id} onPress={() => set({ groupId: item.id, color: null })} />
             ))}
             <Chip role="button" label={`+ ${t("groups.add")}`} active={false} onPress={() => router.push({ pathname: "/group/[id]", params: { id: "new" } })} />
           </View>
         </View>
+
+        <ColorPicker label={t("profile.color")} value={values.color ?? usualColor} onChange={(color) => set({ color })} />
 
         <ReminderField
           label={t("reminders.type")}

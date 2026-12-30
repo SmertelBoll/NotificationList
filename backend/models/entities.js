@@ -25,6 +25,7 @@ export const PersonModel = mongoose.model(
     day: { type: Number, required: true },
     month: { type: Number, required: true },
     year: { type: Number, default: null },
+    color: { type: String, default: null },
     groupId: { type: String, default: null },
     reminder,
     note: { type: String, default: "" },

@@ -102,7 +102,8 @@ function CalendarScreen() {
         title={t("nav.calendar")}
         right={<IconButton plain size={44} icon="calendar-today" label={t("dates.today")} onPress={() => list.current?.scrollToIndex({ index: currentIndex, animated: true })} />}
       >
-        <View style={{ flexDirection: "row", paddingHorizontal: spacing.sm }}>
+        {/* The list's own margin and the month's: each name stands over its column. */}
+        <View style={{ flexDirection: "row", paddingHorizontal: spacing.sm * 2 }}>
           {weekdayNames(lang, firstDayOfWeek).map((name) => (
             <AppText key={name} variant="caption" secondary style={{ flex: 1, textAlign: "center", textTransform: "capitalize" }}>
               {name}
