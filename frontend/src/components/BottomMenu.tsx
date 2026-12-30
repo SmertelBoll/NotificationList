@@ -10,11 +10,12 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { AppText } from "./AppText";
 
-// The three main screens; the rest (groups, archive, profile) are in the side menu.
-const ITEMS: { href: "/" | "/reminders" | "/calendar"; label: string; icon: IconName; activeIcon: IconName }[] = [
+// The main screens; the rest (groups, archive) are in the side menu.
+const ITEMS: { href: "/" | "/reminders" | "/calendar" | "/profile"; label: string; icon: IconName; activeIcon: IconName }[] = [
   { href: "/", label: "nav.birthdays", icon: "cake-variant-outline", activeIcon: "cake-variant" },
   { href: "/reminders", label: "nav.reminders", icon: "bell-outline", activeIcon: "bell" },
   { href: "/calendar", label: "nav.calendar", icon: "calendar-month-outline", activeIcon: "calendar-month" },
+  { href: "/profile", label: "nav.profile", icon: "account-circle-outline", activeIcon: "account-circle" },
 ];
 const SCREENS = ["/", "/reminders", "/calendar", "/profile", "/groups", "/archive"];
 
@@ -46,7 +47,8 @@ export function BottomMenu() {
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={t(label)}
-            style={{ flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center", gap: 2 }}
+            // A longer name gets more room: four equal parts are too narrow for it on a small phone.
+            style={{ flexGrow: 1, flexShrink: 1, minHeight: 48, alignItems: "center", justifyContent: "center", gap: 2 }}
           >
             {({ pressed }) => (
               <>

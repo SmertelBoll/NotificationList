@@ -6,7 +6,7 @@ import { useWide } from "@/utils/useWide";
 import { BottomMenu } from "@/components/BottomMenu";
 import { DrawerContent } from "@/components/DrawerContent";
 
-// Top-level screens with the side menu (spec screen 3) and, on a phone, the main three at the
+// Top-level screens with the side menu (spec screen 3) and, on a phone, the main ones at the
 // bottom. Each screen draws its own header (ScreenHeader).
 export default function DrawerLayout() {
   const { colors } = useTheme();
