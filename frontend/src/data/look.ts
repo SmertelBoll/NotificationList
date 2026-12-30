@@ -4,6 +4,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import type { UserSettings } from "@/api/types";
 import { toLocalDate } from "@/utils/dates";
 import { useClock } from "@/utils/useClock";
+import { sortGroups } from "./groups";
 import { useCollection } from "./hooks";
 import { DEFAULT_BIRTHDAY_PLAN, DEFAULT_EVENT_PLAN } from "./reminders";
 import type { Group, Person } from "./types";
@@ -32,6 +33,12 @@ export const useToday = () => toLocalDate(new Date(useClock()));
 export const useGroupMap = () => {
   const groups = useCollection("groups");
   return useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
+};
+
+// All groups in the user's order.
+export const useSortedGroups = () => {
+  const groups = useCollection("groups");
+  return useMemo(() => sortGroups(groups), [groups]);
 };
 
 // A person has their own color or takes that of their group; without one, a steady color picked from the id.

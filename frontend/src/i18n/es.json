@@ -234,6 +234,7 @@
   "groups.edit": "Grupo",
   "groups.name": "Nombre del grupo",
   "groups.members": "Personas del grupo",
+  "groups.move": "Arrastra para cambiar el orden",
   "groups.empty": "Aún no hay grupos",
   "groups.emptyHint": "Familia, amigos, trabajo: cada uno con su color y sus avisos",
   "groups.reminderHint": "Para todos los del grupo que no tengan avisos propios",

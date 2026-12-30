@@ -18,6 +18,8 @@ export type Group = Base & {
   color: string;
   // null: the user's default.
   reminder: ReminderPlan | null;
+  // The place among the groups; absent or null until they are moved.
+  order?: number | null;
 };
 
 export type Person = Base & {

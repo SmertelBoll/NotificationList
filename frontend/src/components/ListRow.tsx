@@ -17,14 +17,16 @@ type Props = {
   badges?: ReactNode;
   // Removed account: greyed out (spec 5.3).
   dimmed?: boolean;
-  // Lifted for moving (long press).
+  // Lifted for moving.
   picked?: boolean;
+  // Free room at the right edge, for something laid over the row.
+  endSpace?: number;
   onPress?: () => void;
   onLongPress?: () => void;
 };
 
 // One row for accounts, categories, payments and logs (spec 2.9).
-export function ListRow({ icon, color, title, note, value, valueColor, badges, dimmed, picked, onPress, onLongPress }: Props) {
+export function ListRow({ icon, color, title, note, value, valueColor, badges, dimmed, picked, endSpace = spacing.md, onPress, onLongPress }: Props) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -38,7 +40,8 @@ export function ListRow({ icon, color, title, note, value, valueColor, badges, d
         alignItems: "center",
         gap: spacing.md,
         minHeight: 64,
-        paddingHorizontal: spacing.md,
+        paddingLeft: spacing.md,
+        paddingRight: endSpace,
         paddingVertical: spacing.sm,
         borderRadius: radius.md,
         backgroundColor: picked ? colors.tonal : pressed ? colors.selected : colors.surface,

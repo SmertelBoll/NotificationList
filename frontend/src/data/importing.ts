@@ -39,7 +39,11 @@ export const planImport = (file: Partial<Record<keyof Records, unknown>>, here: 
   const groups: Group[] = [];
   for (const raw of rows("groups")) {
     if (!isName(raw.name, 40) || !isName(raw.icon, 64) || !isColor(raw.color)) continue;
-    const group: Group = { id: newId(), name: raw.name.trim(), icon: raw.icon.trim(), color: raw.color, reminder: readPlan(raw.reminder) };
+    const group: Group = {
+      id: newId(), name: raw.name.trim(), icon: raw.icon.trim(), color: raw.color, reminder: readPlan(raw.reminder),
+      // Among groups already here the numbers of the file mean nothing: those go last.
+      order: !here.groups.length && isInteger(raw.order, 0, 100_000) ? raw.order : null,
+    };
     const known = groupIds.get(groupKey(group));
     moved.set(raw.id, known ?? group.id);
     if (known) continue;

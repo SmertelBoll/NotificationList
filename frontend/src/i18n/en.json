@@ -232,6 +232,7 @@
   "groups.edit": "Group",
   "groups.name": "Group name",
   "groups.members": "People in the group",
+  "groups.move": "Drag to change the order",
   "groups.empty": "No groups yet",
   "groups.emptyHint": "Family, friends, work: each with its own color and reminders",
   "groups.reminderHint": "For everyone in the group who has no reminders of their own",

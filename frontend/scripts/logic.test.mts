@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { ageOn, birthdayIn, dayMarks, daysBetween, initialOf, isMilestone, isPast, nextBirthday, occasionsOfYear, upcomingBirthdays, upcomingEvents } from "../src/data/birthdays.ts";
 import { personPlan, planMoments, planOf, planReminders } from "../src/data/reminders.ts";
+import { moveGroup, sortGroups } from "../src/data/groups.ts";
 import { planImport } from "../src/data/importing.ts";
 import { datesOf, nextDate, REPEATS } from "../src/data/repeats.ts";
 import type { EventItem, Group, Person } from "../src/data/types.ts";
@@ -112,6 +113,17 @@ describe("reminders", () => {
     assert.equal(list.length, 60);
     assert.equal(new Set(list.map((r) => r.id)).size, 60);
   });
+});
+
+it("groups: the user's order, then by name; a move renumbers only what changed", () => {
+  const group = (id: string, order?: number): Group => ({ id, name: id, icon: "", color: "", reminder: null, order });
+  const ids = (list: Group[]) => list.map((g) => g.id).join("");
+  assert.equal(ids(sortGroups([group("c"), group("b", 1), group("a"), group("z", 0)])), "zbac");
+  const sorted = [group("a"), group("b"), group("c")];
+  const moved = moveGroup(sorted, 2, 0);
+  assert.equal(ids(sortGroups(moved)), "cab");
+  assert.deepEqual(moveGroup(sortGroups(moved), 1, 2).map((g) => [g.id, g.order]), [["b", 1], ["a", 2]]);
+  assert.deepEqual(moveGroup(sorted, 1, 1), []);
 });
 
 describe("import", () => {

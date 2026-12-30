@@ -10,10 +10,9 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { AppText } from "./AppText";
 
-// The main screens; the rest (people, groups, archive) are in the side menu.
-const ITEMS: { href: "/" | "/reminders" | "/calendar" | "/profile"; label: string; icon: IconName; activeIcon: IconName }[] = [
+// The main screens; the rest (reminders, people, groups, archive) are in the side menu.
+const ITEMS: { href: "/" | "/calendar" | "/profile"; label: string; icon: IconName; activeIcon: IconName }[] = [
   { href: "/", label: "nav.birthdays", icon: "cake-variant-outline", activeIcon: "cake-variant" },
-  { href: "/reminders", label: "nav.reminders", icon: "bell-outline", activeIcon: "bell" },
   { href: "/calendar", label: "nav.calendar", icon: "calendar-month-outline", activeIcon: "calendar-month" },
   { href: "/profile", label: "nav.profile", icon: "account-circle-outline", activeIcon: "account-circle" },
 ];

@@ -244,6 +244,7 @@
   "groups.edit": "Grupa",
   "groups.name": "Nazwa grupy",
   "groups.members": "Osoby w grupie",
+  "groups.move": "Przeciągnij, aby zmienić kolejność",
   "groups.empty": "Nie ma jeszcze grup",
   "groups.emptyHint": "Rodzina, znajomi, praca: każda z własnym kolorem i przypomnieniami",
   "groups.reminderHint": "Dla wszystkich w grupie bez własnych przypomnień",

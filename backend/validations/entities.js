@@ -12,6 +12,8 @@ export const entitySchemas = {
     color,
     // null: the user's default for birthdays (settings.birthdayReminder).
     reminder: reminderPlan.nullable().default(null),
+    // The place among the groups; null until the user moves them.
+    order: z.number().int().min(0).max(100_000).nullable().default(null),
   }),
   people: z
     .object({

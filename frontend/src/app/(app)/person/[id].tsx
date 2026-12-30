@@ -5,8 +5,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { DEFAULT_COLOR } from "@/constants/appearance";
 import { ageOn, nextBirthday } from "@/data/birthdays";
-import { useCollection, useRecord } from "@/data/hooks";
-import { personColor, useGroupMap, useSettings, useToday } from "@/data/look";
+import { useRecord } from "@/data/hooks";
+import { personColor, useGroupMap, useSettings, useSortedGroups, useToday } from "@/data/look";
 import { removeEntity, saveEntity } from "@/data/store";
 import type { Person, ReminderPlan } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -63,7 +63,7 @@ function PersonForm({ initial, existing }: { initial: FormValues; existing: Pers
   const settings = useSettings();
   const today = useToday();
   const when = useWhen();
-  const groups = useCollection("groups");
+  const sortedGroups = useSortedGroups();
   const groupMap = useGroupMap();
   const askPermission = useReminderPermission();
 
@@ -77,7 +77,6 @@ function PersonForm({ initial, existing }: { initial: FormValues; existing: Pers
   const nameError = values.name.trim() ? null : "common.required";
   const dateError = birthdayProblem(values.birthday);
   const invalid = Boolean(nameError || dateError);
-  const sortedGroups = useMemo(() => [...groups].sort((a, b) => a.name.localeCompare(b.name)), [groups]);
   const group = values.groupId ? groupMap.get(values.groupId) : undefined;
 
   // Until one is picked: the group's; someone added before colors could be picked keeps theirs.

@@ -15,6 +15,7 @@ export const GroupModel = mongoose.model(
     icon: { type: String, required: true },
     color: { type: String, required: true },
     reminder,
+    order: { type: Number, default: null },
   })
 );
 
