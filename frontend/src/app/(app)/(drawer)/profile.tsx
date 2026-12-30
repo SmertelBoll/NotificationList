@@ -189,7 +189,6 @@ function ProfileScreen() {
         <SettingsCard title={t("nav.birthdays")}>
           <View>
             <ToggleRow label={t("settings.showAge")} value={settings.showAge} onChange={(value) => setSetting("showAge", value)} />
-            <ToggleRow label={t("settings.showEvents")} value={settings.showEvents} onChange={(value) => setSetting("showEvents", value)} />
           </View>
           <Labeled label={t("settings.leapDay")}>
             <SegmentedSwitch<UserSettings["leapDay"]>

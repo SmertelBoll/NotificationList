@@ -7,8 +7,10 @@ import type { DateFormat } from "@/utils/dates";
 export type UserSettings = ReminderDefaults & {
   notifications: boolean;
   showAge: boolean;
-  // One-time events among the birthdays, in the list and in the calendar.
+  // What the calendar shows: birthdays, one-time events, regular ones.
+  showBirthdays: boolean;
   showEvents: boolean;
+  showRegular: boolean;
   leapDay: LeapDay;
   firstDayOfWeek: number;
   dateFormat: DateFormat;

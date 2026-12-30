@@ -285,7 +285,6 @@
   "settings.test": "Надіслати тестове сповіщення",
   "settings.testBody": "Так виглядатимуть нагадування",
   "settings.showAge": "Показувати, скільки років виповнюється",
-  "settings.showEvents": "Показувати події в календарі",
   "settings.leapDay": "29 лютого в невисокосні роки",
   "settings.feb28": "28 лютого",
   "settings.mar1": "1 березня",

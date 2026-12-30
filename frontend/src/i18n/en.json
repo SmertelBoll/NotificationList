@@ -269,7 +269,6 @@
   "settings.test": "Send a test notification",
   "settings.testBody": "Reminders will look like this",
   "settings.showAge": "Show how old they turn",
-  "settings.showEvents": "Show events in the calendar",
   "settings.leapDay": "29 February in ordinary years",
   "settings.feb28": "28 February",
   "settings.mar1": "1 March",

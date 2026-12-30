@@ -10,7 +10,7 @@ export function Chip({ label, active, onPress, dot, role = "radio" }: { label: s
     <Pressable
       onPress={onPress}
       accessibilityRole={role}
-      accessibilityState={role === "button" ? undefined : { checked: active }}
+      aria-checked={role === "button" ? undefined : active}
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",

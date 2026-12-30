@@ -173,7 +173,8 @@ describe("rename a session", () => {
 describe("profile", () => {
   it("updates fields and merges settings", async () => {
     const { accessToken } = await login(app, "anna@gmail.com");
-    const res = await http.patch("/me", { name: "Anna", settings: { leapDay: "mar1" } }, accessToken);
+    const res = await http.patch("/me", { name: "Anna", settings: { leapDay: "mar1", showBirthdays: false, showRegular: false } }, accessToken);
+    assert.deepEqual([res.body.user.settings.showBirthdays, res.body.user.settings.showEvents, res.body.user.settings.showRegular], [false, true, false]);
     assert.equal(res.status, 200);
     assert.equal(res.body.user.name, "Anna");
     assert.equal(res.body.user.settings.leapDay, "mar1");

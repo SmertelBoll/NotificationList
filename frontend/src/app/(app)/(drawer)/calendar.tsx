@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, ScrollView, View } from "react-native";
 import { useFocusEffect, usePathname } from "expo-router";
+import { ApiError } from "@/api/client";
+import { useAuth } from "@/auth/AuthProvider";
 import { occasionsOfYear, type Occasion } from "@/data/birthdays";
 import { useCollection } from "@/data/hooks";
 import { useGroupMap, useSettings, useToday } from "@/data/look";
@@ -15,10 +17,12 @@ import { AppSheet } from "@/components/AppSheet";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { CalendarMonth, monthHeight } from "@/components/CalendarMonth";
+import { Chip } from "@/components/Chip";
 import { Fab } from "@/components/Fab";
 import { IconButton } from "@/components/IconButton";
 import { OccasionRow } from "@/components/OccasionRow";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { useToast } from "@/components/Toast";
 import { withSkeleton } from "@/components/withSkeleton";
 
 // From January of last year to December five years ahead.
@@ -26,6 +30,13 @@ const YEARS_BACK = 1;
 const YEARS_AHEAD = 5;
 
 const MENU_SCREENS = ["/", "/reminders", "/people", "/groups", "/archive", "/profile"];
+
+// What can be shown or hidden.
+const KINDS = [
+  { key: "showBirthdays", label: "nav.birthdays" },
+  { key: "showEvents", label: "remindersPage.once" },
+  { key: "showRegular", label: "remindersPage.regular" },
+] as const;
 
 type Month = { key: string; year: number; month: number };
 
@@ -35,7 +46,10 @@ function CalendarScreen() {
   const { t, lang } = useI18n();
   const bottomSpace = useBottomSpace();
   const today = useToday();
-  const { leapDay, showEvents, firstDayOfWeek } = useSettings();
+  const settings = useSettings();
+  const { leapDay, showBirthdays, showEvents, showRegular, firstDayOfWeek } = settings;
+  const { updateMe } = useAuth();
+  const toast = useToast();
   const people = useCollection("people");
   const events = useCollection("events");
   const groups = useGroupMap();
@@ -80,16 +94,22 @@ function CalendarScreen() {
   );
 
   const byDate = useMemo(() => {
+    const shownPeople = showBirthdays ? people : [];
+    const shownEvents = events.filter((event) => (event.repeat ? showRegular : showEvents));
     const map = new Map<string, Occasion[]>();
     for (let year = thisYear - YEARS_BACK; year <= thisYear + YEARS_AHEAD; year += 1) {
-      for (const item of occasionsOfYear(people, showEvents ? events : [], year, leapDay)) {
+      for (const item of occasionsOfYear(shownPeople, shownEvents, year, leapDay)) {
         const items = map.get(item.date);
         if (items) items.push(item);
         else map.set(item.date, [item]);
       }
     }
     return map;
-  }, [people, events, showEvents, thisYear, leapDay]);
+  }, [people, events, showBirthdays, showEvents, showRegular, thisYear, leapDay]);
+
+  // Kept with the settings, so it is the same on every device.
+  const toggle = (key: (typeof KINDS)[number]["key"]) =>
+    updateMe({ settings: { [key]: !settings[key] } }).catch((error) => toast.show(t(error instanceof ApiError ? error.code : "common.serverError"), { kind: "error" }));
 
   const when = useWhen();
   const pick = useCallback((date: string) => setDay(date), []);
@@ -102,6 +122,16 @@ function CalendarScreen() {
         title={t("nav.calendar")}
         right={<IconButton plain size={44} icon="calendar-today" label={t("dates.today")} onPress={() => list.current?.scrollToIndex({ index: currentIndex, animated: true })} />}
       >
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0, marginBottom: spacing.sm }}
+          contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.md }}
+        >
+          {KINDS.map(({ key, label }) => (
+            <Chip key={key} role="checkbox" label={t(label)} active={settings[key]} onPress={() => toggle(key)} />
+          ))}
+        </ScrollView>
         {/* The list's own margin and the month's: each name stands over its column. */}
         <View style={{ flexDirection: "row", paddingHorizontal: spacing.sm * 2 }}>
           {weekdayNames(lang, firstDayOfWeek).map((name) => (

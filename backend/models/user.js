@@ -20,8 +20,10 @@ const UserSchema = new mongoose.Schema(
       birthdayReminder: { type: mongoose.Schema.Types.Mixed, default: () => ({ preset: "custom", days: [7, 1, 0], hourBefore: false, time: null }) },
       eventReminder: { type: mongoose.Schema.Types.Mixed, default: () => ({ preset: "custom", days: [1, 0], hourBefore: false, time: null }) },
       showAge: { type: Boolean, default: true },
-      // One-time events among the birthdays, in the list and in the calendar.
+      // What the calendar shows: birthdays, one-time events, regular ones.
+      showBirthdays: { type: Boolean, default: true },
       showEvents: { type: Boolean, default: true },
+      showRegular: { type: Boolean, default: true },
       // When a 29 February birthday is celebrated in a year without that day.
       leapDay: { type: String, enum: ["feb28", "mar1"], default: "feb28" },
       // 0 = Sunday ... 6 = Saturday

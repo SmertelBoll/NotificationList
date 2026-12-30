@@ -271,7 +271,6 @@
   "settings.test": "Enviar uma notificação de teste",
   "settings.testBody": "Os lembretes serão assim",
   "settings.showAge": "Mostrar quantos anos fazem",
-  "settings.showEvents": "Mostrar eventos no calendário",
   "settings.leapDay": "29 de fevereiro em anos comuns",
   "settings.feb28": "28 de fevereiro",
   "settings.mar1": "1 de março",
