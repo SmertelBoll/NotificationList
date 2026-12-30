@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import type { IconName } from "@/constants/appearance";
 import { useTheme } from "@/theme/ThemeProvider";
+import { isHot } from "@/utils/useWide";
 
 // A small round button next to a value (balance details, calculator, convert, ±). It has its own darker
 // background so it reads as something to tap, not as decoration.
@@ -34,13 +35,13 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={active === undefined ? undefined : { selected: active }}
-      style={({ pressed }) => ({
+      style={(state) => ({
         width: size,
         height: size,
         borderRadius: size / 2,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: active ? colors.accent : pressed ? colors.selected : plain ? "transparent" : colors.tonal,
+        backgroundColor: active ? colors.accent : isHot(state) ? colors.selected : plain ? "transparent" : colors.tonal,
       })}
     >
       {loading ? (

@@ -18,11 +18,13 @@ import { useBottomSpace } from "@/utils/useBottomSpace";
 import { useLeaveAndSave } from "@/utils/useLeaveAndSave";
 import { useWhen } from "@/utils/useOccasionText";
 import { useUnsavedGuard } from "@/utils/useUnsavedGuard";
+import { usePagePadding } from "@/utils/useWide";
 import { AppText } from "@/components/AppText";
 import { useDialog } from "@/components/AppDialog";
 import { BottomActionButton } from "@/components/BottomActionButton";
 import { Chip } from "@/components/Chip";
 import { ColorPicker } from "@/components/ColorPicker";
+import { Columns } from "@/components/Columns";
 import { BirthdayFields, birthdayProblem, type BirthdayDraft } from "@/components/form/BirthdayFields";
 import { DeleteButton } from "@/components/form/DeleteButton";
 import { ReminderField } from "@/components/form/ReminderField";
@@ -60,6 +62,7 @@ function PersonForm({ initial, existing }: { initial: FormValues; existing: Pers
   const { t, lang } = useI18n();
   const dialog = useDialog();
   const bottomSpace = useBottomSpace();
+  const padding = usePagePadding();
   const settings = useSettings();
   const today = useToday();
   const when = useWhen();
@@ -116,68 +119,79 @@ function PersonForm({ initial, existing }: { initial: FormValues; existing: Pers
     leaveAndSave(() => removeEntity("people", existing.id));
   };
 
+  const action = { title: t(existing ? "common.save" : "common.add"), onPress: save, loading: saving, muted: invalid };
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScreenHeader title={t(existing ? "person.edit" : "person.add")} left="back" right={existing ? <DeleteButton onPress={remove} /> : undefined} />
-      <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.md, gap: spacing.lg, paddingBottom: bottomSpace }}>
-        <TextField
-          label={t("person.name")}
-          value={values.name}
-          onChangeText={(name) => set({ name })}
-          maxLength={80}
-          autoCapitalize="words"
-          error={submitted && nameError ? t(nameError) : undefined}
-        />
-        <View style={{ gap: spacing.sm }}>
-          <BirthdayFields value={values.birthday} onChange={(birthday) => set({ birthday })} error={submitted && dateError ? t(dateError) : undefined} />
-          {next && (
-            <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md }}>
-              <AppText variant="heading">{formatDayMonth(next, lang, true)}</AppText>
-              <AppText secondary>{[when(next, today), age !== null ? t("birthdays.turns", { count: age }) : null].filter(Boolean).join(" · ")}</AppText>
-            </View>
-          )}
-        </View>
+      <ScreenHeader action={action} title={t(existing ? "person.edit" : "person.add")} left="back" right={existing ? <DeleteButton onPress={remove} /> : undefined} />
+      <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding, gap: spacing.lg, paddingBottom: bottomSpace }}>
+        <Columns
+          left={
+            <>
+              <TextField
+                label={t("person.name")}
+                value={values.name}
+                onChangeText={(name) => set({ name })}
+                maxLength={80}
+                autoCapitalize="words"
+                error={submitted && nameError ? t(nameError) : undefined}
+              />
+              <View style={{ gap: spacing.sm }}>
+                <BirthdayFields value={values.birthday} onChange={(birthday) => set({ birthday })} error={submitted && dateError ? t(dateError) : undefined} />
+                {next && (
+                  <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md }}>
+                    <AppText variant="heading">{formatDayMonth(next, lang, true)}</AppText>
+                    <AppText secondary>{[when(next, today), age !== null ? t("birthdays.turns", { count: age }) : null].filter(Boolean).join(" · ")}</AppText>
+                  </View>
+                )}
+              </View>
 
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="label">{t("person.group")}</AppText>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-            <Chip label={t("person.noGroup")} active={!group} onPress={() => set({ groupId: null, color: null })} />
-            {sortedGroups.map((item) => (
-              <Chip key={item.id} label={item.name} dot={item.color} active={item.id === group?.id} onPress={() => set({ groupId: item.id, color: null })} />
-            ))}
-            <Chip role="button" label={`+ ${t("groups.add")}`} active={false} onPress={() => router.push({ pathname: "/group/[id]", params: { id: "new" } })} />
-          </View>
-        </View>
+              <View style={{ gap: spacing.sm }}>
+                <AppText variant="label">{t("person.group")}</AppText>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                  <Chip label={t("person.noGroup")} active={!group} onPress={() => set({ groupId: null, color: null })} />
+                  {sortedGroups.map((item) => (
+                    <Chip key={item.id} label={item.name} dot={item.color} active={item.id === group?.id} onPress={() => set({ groupId: item.id, color: null })} />
+                  ))}
+                  <Chip role="button" label={`+ ${t("groups.add")}`} active={false} onPress={() => router.push({ pathname: "/group/[id]", params: { id: "new" } })} />
+                </View>
+              </View>
+            </>
+          }
+          right={
+            <>
+              <ColorPicker label={t("profile.color")} value={values.color ?? usualColor} onChange={(color) => set({ color })} />
 
-        <ColorPicker label={t("profile.color")} value={values.color ?? usualColor} onChange={(color) => set({ color })} />
-
-        <ReminderField
-          label={t("reminders.type")}
-          kind="birthday"
-          value={values.reminder}
-          onChange={(reminder) => set({ reminder })}
-          usual={group?.reminder ?? settings.birthdayReminder}
-          group={group?.name}
-        />
-        {existing && nextYear !== null && (
-          <View>
-            <ToggleRow label={t("person.done")} value={values.doneYear === nextYear} onChange={(on) => set({ doneYear: on ? nextYear : null })} />
-            <AppText variant="caption" secondary>
-              {t("person.doneHint", { year: nextYear })}
-            </AppText>
-          </View>
-        )}
-        <TextField
-          label={t("common.note")}
-          value={values.note}
-          onChangeText={(note) => set({ note })}
-          placeholder={t("person.notePlaceholder")}
-          maxLength={2000}
-          multiline
-          style={{ minHeight: 112, paddingVertical: spacing.sm, textAlignVertical: "top" }}
+              <ReminderField
+                label={t("reminders.type")}
+                kind="birthday"
+                value={values.reminder}
+                onChange={(reminder) => set({ reminder })}
+                usual={group?.reminder ?? settings.birthdayReminder}
+                group={group?.name}
+              />
+              {existing && nextYear !== null && (
+                <View>
+                  <ToggleRow label={t("person.done")} value={values.doneYear === nextYear} onChange={(on) => set({ doneYear: on ? nextYear : null })} />
+                  <AppText variant="caption" secondary>
+                    {t("person.doneHint", { year: nextYear })}
+                  </AppText>
+                </View>
+              )}
+              <TextField
+                label={t("common.note")}
+                value={values.note}
+                onChangeText={(note) => set({ note })}
+                placeholder={t("person.notePlaceholder")}
+                maxLength={2000}
+                multiline
+                style={{ minHeight: 112, paddingVertical: spacing.sm, textAlignVertical: "top" }}
+              />
+            </>
+          }
         />
       </KeyboardAwareScrollView>
-      <BottomActionButton title={t(existing ? "common.save" : "common.add")} onPress={save} loading={saving} muted={invalid} />
+      <BottomActionButton {...action} />
     </View>
   );
 }

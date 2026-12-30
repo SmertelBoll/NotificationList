@@ -4,8 +4,10 @@ import type { IconName } from "@/constants/appearance";
 import { useTheme } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 import { useBottomInset } from "@/utils/useBottomInset";
+import { useWide } from "@/utils/useWide";
 
 // Round "+" pinned to the bottom of list screens (spec 5.1, 7.1, 8.1): floats, so it stays fully round.
+// On a computer it is a button in the header (ScreenHeader's `action`).
 // "corner": inside a card, at its bottom right (the "+" on Home's chart, spec 2.2).
 export function Fab({
   onPress,
@@ -22,6 +24,8 @@ export function Fab({
 }) {
   const { colors } = useTheme();
   const bottomInset = useBottomInset();
+  const wide = useWide();
+  if (wide && placement === "screen") return null;
   const position =
     placement === "corner"
       ? ({ position: "absolute", right: spacing.md, bottom: spacing.md } as const)

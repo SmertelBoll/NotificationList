@@ -50,6 +50,7 @@ function RemindersScreen() {
       }
       empty={current.length === 0 ? { icon: "bell-outline", title: t("remindersPage.empty"), hint: t("remindersPage.emptyHint") } : null}
       addLabel={t("add.title")}
+      actionTitle={t("common.add")}
       onAdd={() => {
         // The new one is seen in the list whatever its kind.
         setPicked("all");

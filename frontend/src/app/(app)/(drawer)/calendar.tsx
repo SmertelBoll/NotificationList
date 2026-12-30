@@ -10,17 +10,18 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 import { formatDayMonth, weekdayNames } from "@/utils/dates";
-import { addEvent, addPerson, useAddOccasion } from "@/utils/useAddOccasion";
+import { useAddOccasion } from "@/utils/useAddOccasion";
 import { useBottomSpace } from "@/utils/useBottomSpace";
 import { useWhen } from "@/utils/useOccasionText";
+import { useRoomy } from "@/utils/useWide";
 import { AppSheet } from "@/components/AppSheet";
 import { AppText } from "@/components/AppText";
-import { Button } from "@/components/Button";
+import { CalendarDesk } from "@/components/CalendarDesk";
 import { CalendarMonth, monthHeight } from "@/components/CalendarMonth";
 import { Chip } from "@/components/Chip";
+import { DayDetails } from "@/components/DayDetails";
 import { Fab } from "@/components/Fab";
 import { IconButton } from "@/components/IconButton";
-import { OccasionRow } from "@/components/OccasionRow";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useToast } from "@/components/Toast";
 import { withSkeleton } from "@/components/withSkeleton";
@@ -46,6 +47,7 @@ function CalendarScreen() {
   const { t, lang } = useI18n();
   const bottomSpace = useBottomSpace();
   const today = useToday();
+  const roomy = useRoomy();
   const settings = useSettings();
   const { leapDay, showBirthdays, showEvents, showRegular, firstDayOfWeek } = settings;
   const { updateMe } = useAuth();
@@ -116,10 +118,16 @@ function CalendarScreen() {
   const close = () => setDay(null);
   const dayItems = (day && byDate.get(day)) || [];
 
+  const chips = KINDS.map(({ key, label }) => <Chip key={key} role="checkbox" label={t(label)} active={settings[key]} onPress={() => toggle(key)} />);
+
+  if (roomy) {
+    return <CalendarDesk today={today} firstDay={firstDayOfWeek} byDate={byDate} groups={groups} years={[thisYear - YEARS_BACK, thisYear + YEARS_AHEAD]} filters={chips} />;
+  }
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScreenHeader
         title={t("nav.calendar")}
+        action={{ title: t("common.add"), icon: "plus", onPress: add }}
         right={<IconButton plain size={44} icon="calendar-today" label={t("dates.today")} onPress={() => list.current?.scrollToIndex({ index: currentIndex, animated: true })} />}
       >
         <ScrollView
@@ -128,9 +136,7 @@ function CalendarScreen() {
           style={{ flexGrow: 0, marginBottom: spacing.sm }}
           contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.md }}
         >
-          {KINDS.map(({ key, label }) => (
-            <Chip key={key} role="checkbox" label={t(label)} active={settings[key]} onPress={() => toggle(key)} />
-          ))}
+          {chips}
         </ScrollView>
         {/* The list's own margin and the month's: each name stands over its column. */}
         <View style={{ flexDirection: "row", paddingHorizontal: spacing.sm * 2 }}>
@@ -158,43 +164,7 @@ function CalendarScreen() {
       <Fab label={t("add.title")} onPress={add} />
 
       <AppSheet visible={day !== null} title={day ? `${formatDayMonth(day, lang, true)} · ${when(day, today)}` : ""} onClose={close}>
-        {dayItems.length ? (
-          <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: spacing.xs }}>
-            {dayItems.map((item) => (
-              <OccasionRow key={item.key} item={item} today={today} groups={groups} onOpen={close} showDate={false} />
-            ))}
-          </ScrollView>
-        ) : (
-          <AppText secondary>{t("calendar.emptyDay")}</AppText>
-        )}
-        <View style={{ gap: spacing.sm }}>
-          <Button
-            title={t("add.birthday")}
-            icon="cake-variant-outline"
-            onPress={() => {
-              close();
-              addPerson(day!);
-            }}
-          />
-          <Button
-            title={t("add.event")}
-            icon="calendar-plus"
-            variant="secondary"
-            onPress={() => {
-              close();
-              addEvent(day!);
-            }}
-          />
-          <Button
-            title={t("add.regular")}
-            icon="calendar-sync-outline"
-            variant="secondary"
-            onPress={() => {
-              close();
-              addEvent(day!, true);
-            }}
-          />
-        </View>
+        {day && <DayDetails day={day} items={dayItems} today={today} groups={groups} onLeave={close} maxHeight={380} />}
       </AppSheet>
     </View>
   );

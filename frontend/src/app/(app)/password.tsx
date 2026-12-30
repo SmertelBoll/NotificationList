@@ -11,6 +11,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useBottomSpace } from "@/utils/useBottomSpace";
+import { COLUMN_WIDTH, usePagePadding } from "@/utils/useWide";
 import { AppText } from "@/components/AppText";
 import { BottomActionButton } from "@/components/BottomActionButton";
 import { Form } from "@/components/Form";
@@ -29,6 +30,7 @@ function PasswordScreen() {
   const { user, acceptUser } = useAuth();
   const toast = useToast();
   const bottomSpace = useBottomSpace();
+  const padding = usePagePadding();
 
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -68,13 +70,15 @@ function PasswordScreen() {
     }
   };
 
+  const action = { title: t("common.save"), onPress: save, loading: saving };
+
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScreenHeader title={t("password.title")} left="back" />
+    <View style={{ flex: 1, width: "100%", maxWidth: COLUMN_WIDTH, alignSelf: "center", backgroundColor: colors.background }}>
+      <ScreenHeader title={t("password.title")} left="back" action={action} />
       <KeyboardAwareScrollView
         bottomOffset={KEYBOARD_GAP}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: spacing.md, gap: spacing.md, paddingBottom: bottomSpace }}
+        contentContainerStyle={{ padding, gap: spacing.md, paddingBottom: bottomSpace }}
       >
         <AppText secondary>{t("password.hint")}</AppText>
         <Form gap={spacing.md} username={user?.email ?? ""}>
@@ -129,7 +133,7 @@ function PasswordScreen() {
           />
         </Form>
       </KeyboardAwareScrollView>
-      <BottomActionButton title={t("common.save")} onPress={save} loading={saving} />
+      <BottomActionButton {...action} />
     </View>
   );
 }

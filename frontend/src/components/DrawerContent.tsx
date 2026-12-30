@@ -11,6 +11,7 @@ import { radius, spacing } from "@/theme/tokens";
 import { useBottomInset } from "@/utils/useBottomInset";
 import { useMenuSwipe } from "@/utils/useMenuSwipe";
 import { useSystemBack } from "@/utils/useSystemBack";
+import { isHot, SIDEBAR_WIDTH } from "@/utils/useWide";
 import { AppText } from "./AppText";
 import { Avatar } from "./Avatar";
 import { SyncIndicator } from "./SyncIndicator";
@@ -26,8 +27,6 @@ const ITEMS: { route: string; label: string; icon: Icon }[] = [
   { route: "archive", label: "nav.archive", icon: "archive-outline" },
   { route: "profile", label: "nav.profile", icon: "account-circle-outline" },
 ];
-
-const SIDEBAR_WIDTH = 280;
 
 // Slides out over the screen on a phone: by the button or by a swipe over `swipeArea`.
 export function DrawerContent({ state, navigation, swipeArea }: DrawerContentComponentProps & { swipeArea: RefObject<ComponentRef<typeof View> | null> }) {
@@ -100,7 +99,7 @@ function SideMenu({ current, go }: { current: string | undefined; go: (route: st
               onPress={() => go(item.route)}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              style={({ pressed }) => ({
+              style={(state) => ({
                 flexDirection: "row",
                 alignItems: "center",
                 gap: spacing.md,
@@ -108,7 +107,7 @@ function SideMenu({ current, go }: { current: string | undefined; go: (route: st
                 paddingHorizontal: spacing.md,
                 marginHorizontal: spacing.sm,
                 borderRadius: radius.md,
-                backgroundColor: active ? colors.accent : pressed ? colors.selected : "transparent",
+                backgroundColor: active ? colors.accent : isHot(state) ? colors.selected : "transparent",
               })}
             >
               <MaterialCommunityIcons name={item.icon} size={24} color={active ? colors.onAccent : colors.text} />

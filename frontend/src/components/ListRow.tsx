@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { isHot } from "@/utils/useWide";
 import { AppText } from "./AppText";
 import { IconCircle } from "./IconCircle";
 
@@ -35,7 +36,7 @@ export function ListRow({ icon, color, title, note, value, valueColor, badges, d
       delayLongPress={350}
       disabled={!onPress && !onLongPress}
       accessibilityRole={onPress ? "button" : undefined}
-      style={({ pressed }) => ({
+      style={(state) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.md,
@@ -44,7 +45,7 @@ export function ListRow({ icon, color, title, note, value, valueColor, badges, d
         paddingRight: endSpace,
         paddingVertical: spacing.sm,
         borderRadius: radius.md,
-        backgroundColor: picked ? colors.tonal : pressed ? colors.selected : colors.surface,
+        backgroundColor: picked ? colors.tonal : isHot(state) ? colors.selected : colors.surface,
         transform: [{ scale: picked ? 1.02 : 1 }],
       })}
     >

@@ -17,11 +17,13 @@ import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useBottomSpace } from "@/utils/useBottomSpace";
 import { useLeaveAndSave } from "@/utils/useLeaveAndSave";
 import { useUnsavedGuard } from "@/utils/useUnsavedGuard";
+import { usePagePadding } from "@/utils/useWide";
 import { AppText } from "@/components/AppText";
 import { useDialog } from "@/components/AppDialog";
 import { BottomActionButton } from "@/components/BottomActionButton";
 import { Button } from "@/components/Button";
 import { ColorPicker } from "@/components/ColorPicker";
+import { Columns } from "@/components/Columns";
 import { DeleteButton } from "@/components/form/DeleteButton";
 import { ReminderField } from "@/components/form/ReminderField";
 import { IconPicker } from "@/components/IconPicker";
@@ -54,6 +56,7 @@ function GroupForm({ initial, existing }: { initial: FormValues; existing: Group
   const { t } = useI18n();
   const dialog = useDialog();
   const bottomSpace = useBottomSpace();
+  const padding = usePagePadding();
   const settings = useSettings();
   const today = useToday();
   const people = useCollection("people");
@@ -100,36 +103,55 @@ function GroupForm({ initial, existing }: { initial: FormValues; existing: Group
     });
   };
 
+  // Beside the name while the group has no members to show there.
+  const look = (
+    <>
+      <IconPicker label={t("profile.icon")} sections={GROUP_ICON_SECTIONS} value={values.icon} color={values.color} onChange={(icon) => set({ icon })} />
+      <ColorPicker label={t("profile.color")} value={values.color} onChange={(color) => set({ color })} />
+    </>
+  );
+  const action = { title: t(existing ? "common.save" : "common.add"), onPress: save, loading: saving, muted: Boolean(nameError) };
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScreenHeader title={t(existing ? "groups.edit" : "groups.add")} left="back" right={existing ? <DeleteButton onPress={remove} /> : undefined} />
-      <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.md, gap: spacing.lg, paddingBottom: bottomSpace }}>
-        <TextField label={t("groups.name")} value={values.name} onChangeText={(name) => set({ name })} maxLength={40} error={submitted && nameError ? t(nameError) : undefined} />
-        <View style={{ gap: spacing.xs }}>
-          <ReminderField
-            label={t("reminders.type")}
-            kind="birthday"
-            value={values.reminder}
-            onChange={(reminder) => set({ reminder })}
-            usual={settings.birthdayReminder}
-          />
-          <AppText variant="caption" secondary>
-            {t("groups.reminderHint")}
-          </AppText>
-        </View>
-        <IconPicker label={t("profile.icon")} sections={GROUP_ICON_SECTIONS} value={values.icon} color={values.color} onChange={(icon) => set({ icon })} />
-        <ColorPicker label={t("profile.color")} value={values.color} onChange={(color) => set({ color })} />
-        {existing && (
-          <View style={{ gap: spacing.sm }}>
-            <AppText variant="heading">{t("groups.members")}</AppText>
-            {members.map(({ person, date }) => (
-              <OccasionRow key={person.id} item={{ key: person.id, date, kind: "person", person, age: ageOn(person, date) }} today={today} groups={groupMap} />
-            ))}
-            <Button variant="secondary" icon="plus" title={t("person.add")} onPress={() => router.push({ pathname: "/person/[id]", params: { id: "new", groupId: existing.id } })} />
-          </View>
-        )}
+      <ScreenHeader action={action} title={t(existing ? "groups.edit" : "groups.add")} left="back" right={existing ? <DeleteButton onPress={remove} /> : undefined} />
+      <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding, gap: spacing.lg, paddingBottom: bottomSpace }}>
+        <Columns
+          left={
+            <>
+              <TextField label={t("groups.name")} value={values.name} onChangeText={(name) => set({ name })} maxLength={40} error={submitted && nameError ? t(nameError) : undefined} />
+              <View style={{ gap: spacing.xs }}>
+                <ReminderField
+                  label={t("reminders.type")}
+                  kind="birthday"
+                  value={values.reminder}
+                  onChange={(reminder) => set({ reminder })}
+                  usual={settings.birthdayReminder}
+                />
+                <AppText variant="caption" secondary>
+                  {t("groups.reminderHint")}
+                </AppText>
+              </View>
+              {existing && look}
+            </>
+          }
+          right={
+            <>
+              {!existing && look}
+              {existing && (
+                <View style={{ gap: spacing.sm }}>
+                  <AppText variant="heading">{t("groups.members")}</AppText>
+                  {members.map(({ person, date }) => (
+                    <OccasionRow key={person.id} item={{ key: person.id, date, kind: "person", person, age: ageOn(person, date) }} today={today} groups={groupMap} />
+                  ))}
+                  <Button variant="secondary" icon="plus" title={t("person.add")} onPress={() => router.push({ pathname: "/person/[id]", params: { id: "new", groupId: existing.id } })} />
+                </View>
+              )}
+            </>
+          }
+        />
       </KeyboardAwareScrollView>
-      <BottomActionButton title={t(existing ? "common.save" : "common.add")} onPress={save} loading={saving} muted={Boolean(nameError)} />
+      <BottomActionButton {...action} />
     </View>
   );
 }

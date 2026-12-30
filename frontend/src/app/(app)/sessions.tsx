@@ -8,6 +8,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { formatLongDate, toLocalDate } from "@/utils/dates";
 import { useBottomSpace } from "@/utils/useBottomSpace";
+import { COLUMN_WIDTH, usePagePadding } from "@/utils/useWide";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { IconButton } from "@/components/IconButton";
@@ -89,6 +90,7 @@ function SessionsScreen() {
   const dialog = useDialog();
   const toast = useToast();
   const bottomSpace = useBottomSpace();
+  const padding = usePagePadding();
   const [sessions, setSessions] = useState<Session[] | null>(null);
   // Why the list couldn't be loaded (an i18n code), or null.
   const [failure, setFailure] = useState<string | null>(null);
@@ -210,7 +212,7 @@ function SessionsScreen() {
   const others = sessions?.filter((session) => !session.isCurrent).length ?? 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={{ flex: 1, width: "100%", maxWidth: COLUMN_WIDTH, alignSelf: "center", backgroundColor: colors.background }}>
       <ScreenHeader title={t("sessions.title")} left="back" />
       {!sessions && !failure ? (
         // The first load can take up to a minute while a sleeping server wakes.
@@ -236,7 +238,7 @@ function SessionsScreen() {
           data={sessions ?? []}
           keyExtractor={(session) => session.id}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.accent]} tintColor={colors.accent} />}
-          contentContainerStyle={{ padding: spacing.md, gap: spacing.sm, paddingBottom: bottomSpace }}
+          contentContainerStyle={{ padding, gap: spacing.sm, paddingBottom: bottomSpace }}
           renderItem={({ item }) => <SessionCard session={item} onEnd={() => endOne(item)} onRename={() => rename(item)} />}
           ListFooterComponent={
             others > 0 ? <Button title={t("sessions.endOthers")} icon="logout-variant" variant="danger" onPress={endOthers} style={{ marginTop: spacing.md }} /> : undefined

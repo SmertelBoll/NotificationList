@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { isHot } from "@/utils/useWide";
 import { AppText } from "./AppText";
 
 // A small choice in a row of them: groups, days of a reminder. `dot`: the group's color.
@@ -11,14 +12,14 @@ export function Chip({ label, active, onPress, dot, role = "radio" }: { label: s
       onPress={onPress}
       accessibilityRole={role}
       aria-checked={role === "button" ? undefined : active}
-      style={({ pressed }) => ({
+      style={(state) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: 6,
         minHeight: 40,
         paddingHorizontal: spacing.md,
         borderRadius: radius.md,
-        backgroundColor: active ? colors.accent : pressed ? colors.selected : colors.tonal,
+        backgroundColor: active ? colors.accent : isHot(state) ? colors.selected : colors.tonal,
       })}
     >
       {dot && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: dot }} />}

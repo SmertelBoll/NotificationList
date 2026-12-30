@@ -19,11 +19,13 @@ import { useBottomSpace } from "@/utils/useBottomSpace";
 import { useLeaveAndSave } from "@/utils/useLeaveAndSave";
 import { useWhen } from "@/utils/useOccasionText";
 import { useUnsavedGuard } from "@/utils/useUnsavedGuard";
+import { usePagePadding } from "@/utils/useWide";
 import { AppText } from "@/components/AppText";
 import { useDialog } from "@/components/AppDialog";
 import { BottomActionButton } from "@/components/BottomActionButton";
 import { Chip } from "@/components/Chip";
 import { ColorPicker } from "@/components/ColorPicker";
+import { Columns } from "@/components/Columns";
 import { DateField } from "@/components/DateField";
 import { DeleteButton } from "@/components/form/DeleteButton";
 import { ReminderField } from "@/components/form/ReminderField";
@@ -57,6 +59,7 @@ function EventForm({ initial, existing }: { initial: FormValues; existing: Event
   const { t } = useI18n();
   const dialog = useDialog();
   const bottomSpace = useBottomSpace();
+  const padding = usePagePadding();
   const settings = useSettings();
   const today = useToday();
   const when = useWhen();
@@ -105,65 +108,77 @@ function EventForm({ initial, existing }: { initial: FormValues; existing: Event
     leaveAndSave(() => removeEntity("events", existing.id));
   };
 
+  const action = { title: t(existing ? "common.save" : "common.add"), onPress: save, loading: saving, muted: invalid };
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScreenHeader title={t(existing ? "event.edit" : "event.add")} left="back" right={existing ? <DeleteButton onPress={remove} /> : undefined} />
-      <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.md, gap: spacing.lg, paddingBottom: bottomSpace }}>
-        {over && (
-          <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md }}>
-            <AppText secondary>{t("event.over")}</AppText>
-          </View>
-        )}
-        <TextField label={t("event.title")} value={values.title} onChangeText={(title) => set({ title })} maxLength={80} error={submitted && titleError ? t(titleError) : undefined} />
-        <ColorPicker label={t("profile.color")} value={values.color} onChange={(color) => set({ color })} />
-        <View style={{ gap: spacing.xs }}>
-          <DateField label={t("event.date")} value={values.date} onChange={(date) => set({ date })} />
-          {/* The field itself says "Today". */}
-          {next !== today && (
-            <AppText variant="caption" secondary>
-              {when(next, today)}
-            </AppText>
-          )}
-        </View>
-        <View style={{ gap: spacing.xs }}>
-          <TimeField label={t("event.time")} value={values.time} onChange={(time) => set({ time })} placeholder={t("event.allDay")} error={submitted && timeError ? t(timeError) : undefined} />
-          {!values.repeat && (
-            <AppText variant="caption" secondary>
-              {t("event.archiveHint")}
-            </AppText>
-          )}
-        </View>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="label">{t("repeat.label")}</AppText>
-          <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-            {repeats.map((repeat) => {
-              const id = repeat ? repeatId(repeat) : "none";
-              return <Chip key={id} label={t(`repeat.${id}`)} active={id === (values.repeat ? repeatId(values.repeat) : "none")} onPress={() => set({ repeat })} />;
-            })}
-          </View>
-          {values.repeat && (
-            <AppText variant="caption" secondary>
-              {t("repeat.hint")}
-            </AppText>
-          )}
-        </View>
-        <ReminderField
-          label={t("reminders.type")}
-          kind="event"
-          value={values.reminder}
-          onChange={(reminder) => set({ reminder })}
-          usual={settings.eventReminder}
-        />
-        <TextField
-          label={t("common.note")}
-          value={values.note}
-          onChangeText={(note) => set({ note })}
-          maxLength={2000}
-          multiline
-          style={{ minHeight: 112, paddingVertical: spacing.sm, textAlignVertical: "top" }}
+      <ScreenHeader action={action} title={t(existing ? "event.edit" : "event.add")} left="back" right={existing ? <DeleteButton onPress={remove} /> : undefined} />
+      <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding, gap: spacing.lg, paddingBottom: bottomSpace }}>
+        <Columns
+          left={
+            <>
+              {over && (
+                <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md }}>
+                  <AppText secondary>{t("event.over")}</AppText>
+                </View>
+              )}
+              <TextField label={t("event.title")} value={values.title} onChangeText={(title) => set({ title })} maxLength={80} error={submitted && titleError ? t(titleError) : undefined} />
+              <ColorPicker label={t("profile.color")} value={values.color} onChange={(color) => set({ color })} />
+              <View style={{ gap: spacing.xs }}>
+                <DateField label={t("event.date")} value={values.date} onChange={(date) => set({ date })} />
+                {/* The field itself says "Today". */}
+                {next !== today && (
+                  <AppText variant="caption" secondary>
+                    {when(next, today)}
+                  </AppText>
+                )}
+              </View>
+              <View style={{ gap: spacing.xs }}>
+                <TimeField label={t("event.time")} value={values.time} onChange={(time) => set({ time })} placeholder={t("event.allDay")} error={submitted && timeError ? t(timeError) : undefined} />
+                {!values.repeat && (
+                  <AppText variant="caption" secondary>
+                    {t("event.archiveHint")}
+                  </AppText>
+                )}
+              </View>
+            </>
+          }
+          right={
+            <>
+              <View style={{ gap: spacing.sm }}>
+                <AppText variant="label">{t("repeat.label")}</AppText>
+                <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                  {repeats.map((repeat) => {
+                    const id = repeat ? repeatId(repeat) : "none";
+                    return <Chip key={id} label={t(`repeat.${id}`)} active={id === (values.repeat ? repeatId(values.repeat) : "none")} onPress={() => set({ repeat })} />;
+                  })}
+                </View>
+                {values.repeat && (
+                  <AppText variant="caption" secondary>
+                    {t("repeat.hint")}
+                  </AppText>
+                )}
+              </View>
+              <ReminderField
+                label={t("reminders.type")}
+                kind="event"
+                value={values.reminder}
+                onChange={(reminder) => set({ reminder })}
+                usual={settings.eventReminder}
+              />
+              <TextField
+                label={t("common.note")}
+                value={values.note}
+                onChangeText={(note) => set({ note })}
+                maxLength={2000}
+                multiline
+                style={{ minHeight: 112, paddingVertical: spacing.sm, textAlignVertical: "top" }}
+              />
+            </>
+          }
         />
       </KeyboardAwareScrollView>
-      <BottomActionButton title={t(existing ? "common.save" : "common.add")} onPress={save} loading={saving} muted={invalid} />
+      <BottomActionButton {...action} />
     </View>
   );
 }

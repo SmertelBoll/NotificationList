@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from "react";
+import { useCallback, type ComponentProps, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { router, useFocusEffect, useNavigation } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,6 +9,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { useWide } from "@/utils/useWide";
 import { AppText } from "./AppText";
+import { Button } from "./Button";
 
 type Props = {
   title?: string;
@@ -19,6 +20,8 @@ type Props = {
   // Replaces the default back action, e.g. to ask "leave without saving?" first.
   onBack?: () => void;
   right?: ReactNode;
+  // The screen's main button ("+", "Save"). Here on a computer only: a phone has it at the bottom, Fab or BottomActionButton.
+  action?: ComponentProps<typeof Button>;
   // Extra rows under the title row, e.g. a search field.
   children?: ReactNode;
 };
@@ -28,15 +31,18 @@ type Props = {
 const SIDE = 80;
 
 // One header for every screen (spec 2.9): rounded bottom corners, safe-area aware.
-export function ScreenHeader({ title, center, left: button = "menu", onBack, right, children }: Props) {
+export function ScreenHeader({ title, center, left: button = "menu", onBack, right, action, children }: Props) {
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   // The menu is always open there.
-  const left = useWide() && button === "menu" ? "none" : button;
+  const wide = useWide();
+  const left = wide && button === "menu" ? "none" : button;
 
-  useFocusEffect(useCallback(() => paintTop(colors.surface), [colors.surface]));
+  // On a computer the header is part of the page, not a bar over it.
+  const background = wide ? colors.background : colors.surface;
+  useFocusEffect(useCallback(() => paintTop(background), [background]));
 
   const onLeft = () => {
     if (left === "menu") navigation.dispatch({ type: "OPEN_DRAWER" });
@@ -49,14 +55,14 @@ export function ScreenHeader({ title, center, left: button = "menu", onBack, rig
   return (
     <View
       style={{
-        backgroundColor: colors.surface,
-        paddingTop: insets.top + spacing.sm,
+        backgroundColor: background,
+        paddingTop: insets.top + (wide ? spacing.md : spacing.sm),
         paddingBottom: spacing.sm,
         borderBottomLeftRadius: radius.lg,
         borderBottomRightRadius: radius.lg,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", minHeight: 48, paddingHorizontal: spacing.sm }}>
+      <View style={{ flexDirection: "row", alignItems: "center", minHeight: 48, paddingHorizontal: wide ? spacing.md : spacing.sm }}>
         <View style={center ? { width: SIDE, flexDirection: "row" } : undefined}>
         {left !== "none" && (
           <Pressable
@@ -73,11 +79,12 @@ export function ScreenHeader({ title, center, left: button = "menu", onBack, rig
         {center ? (
           <View style={{ flex: 1, alignItems: "center" }}>{center}</View>
         ) : (
-          <AppText variant="title" numberOfLines={1} style={{ flex: 1, marginHorizontal: spacing.sm }}>
+          <AppText variant="title" numberOfLines={1} style={[{ flex: 1, marginHorizontal: spacing.sm }, wide && { flexGrow: 1, flexShrink: 0, flexBasis: "auto", fontSize: 28, lineHeight: 36 }]}>
             {title}
           </AppText>
         )}
         {center ? <View style={{ width: SIDE, flexDirection: "row", justifyContent: "flex-end" }}>{right}</View> : right}
+        {wide && action && <Button {...action} style={{ marginHorizontal: spacing.sm }} />}
       </View>
       {children}
     </View>

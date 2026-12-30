@@ -8,6 +8,7 @@ import type { Group } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { isHot } from "@/utils/useWide";
 import { formatDayMonth } from "@/utils/dates";
 import { useWhen } from "@/utils/useOccasionText";
 import { AppText } from "./AppText";
@@ -58,7 +59,7 @@ export function OccasionRow({
         else openEvent(event!.id);
       }}
       accessibilityRole="button"
-      style={({ pressed }) => ({
+      style={(state) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.md,
@@ -66,7 +67,7 @@ export function OccasionRow({
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.sm,
         borderRadius: radius.md,
-        backgroundColor: isToday ? (pressed ? colors.accentPressed : colors.accent) : pressed ? colors.selected : colors.surface,
+        backgroundColor: isToday ? (isHot(state) ? colors.accentPressed : colors.accent) : isHot(state) ? colors.selected : colors.surface,
       })}
     >
       <InitialCircle letter={initialOf(title)} color={person ? personColor(person, groups) : event!.color} square={!person} />

@@ -5,7 +5,7 @@ import { DataProvider } from "@/data/DataProvider";
 import { ReminderRunner } from "@/notifications/ReminderRunner";
 import { BlockingOverlay } from "@/components/BlockingOverlay";
 import { Sidebar } from "@/components/DrawerContent";
-import { COLUMN_WIDTH, useWide } from "@/utils/useWide";
+import { PAGE_WIDTH, useWide } from "@/utils/useWide";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // Signed-in part of the app: the local data layer around everything. The drawer screens sit at the bottom of this
@@ -22,8 +22,8 @@ export default function AppLayout() {
       <View style={{ flex: 1, flexDirection: "row", backgroundColor: colors.background }}>
         {wide && <Sidebar />}
         <View style={{ flex: 1, alignItems: "center" }}>
-          {/* What waits outside the screen (the closed menu, a screen sliding in) must not show beside the column. */}
-          <View style={{ flex: 1, width: "100%", maxWidth: wide ? COLUMN_WIDTH : undefined, overflow: "hidden" }}>
+          {/* What waits outside the screen (the closed menu, a screen sliding in) must not show beside it. */}
+          <View style={{ flex: 1, width: "100%", maxWidth: wide ? PAGE_WIDTH : undefined, overflow: "hidden" }}>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
               <Stack.Screen name="(drawer)" />
             </Stack>

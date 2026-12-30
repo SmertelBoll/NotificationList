@@ -34,6 +34,13 @@
       body {
         overflow: hidden;
       }
+      /* A computer's scrollbars: thin, without a track. */
+      @media (min-width: 900px) {
+        * {
+          scrollbar-width: thin;
+          scrollbar-color: #8888 transparent;
+        }
+      }
       #root {
         display: flex;
         height: 100%;

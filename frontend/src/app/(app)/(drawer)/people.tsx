@@ -10,6 +10,7 @@ import { formatDayMonth } from "@/utils/dates";
 import { addPerson } from "@/utils/useAddOccasion";
 import { useBottomSpace } from "@/utils/useBottomSpace";
 import { usePeopleFilter } from "@/utils/usePeopleFilter";
+import { isHot, useColumns, usePagePadding } from "@/utils/useWide";
 import { AppText } from "@/components/AppText";
 import { EmptyState } from "@/components/EmptyState";
 import { Fab } from "@/components/Fab";
@@ -23,22 +24,32 @@ function PeopleScreen() {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
   const bottomSpace = useBottomSpace();
+  const padding = usePagePadding();
+  const { columns, width } = useColumns();
   const groups = useGroupMap();
   const { found, chips, query, setQuery, nobody } = usePeopleFilter();
   const people = useMemo(() => [...found].sort((a, b) => a.name.localeCompare(b.name, lang)), [found, lang]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <SearchHeader title={people.length ? `${t("nav.people")} (${people.length})` : t("nav.people")} query={query} onQuery={setQuery} filters={chips} />
+      <SearchHeader title={people.length ? `${t("nav.people")} (${people.length})` : t("nav.people")} query={query} onQuery={setQuery} filters={chips} action={{ title: t("person.add"), icon: "plus", onPress: () => addPerson() }} />
       <FlatList
+        // Another number of columns is another list.
+        key={columns}
+        numColumns={columns}
+        columnWrapperStyle={columns > 1 ? { gap: spacing.md } : undefined}
         data={people}
         keyExtractor={(person) => person.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: spacing.md, gap: spacing.sm, paddingBottom: bottomSpace }}
+        contentContainerStyle={{ padding, gap: columns > 1 ? spacing.md : spacing.sm, paddingBottom: bottomSpace }}
         ListEmptyComponent={
           nobody ? <EmptyState icon="account-multiple-outline" title={t("people.empty")} hint={t("birthdays.emptyHint")} /> : <EmptyState icon="magnify" title={t("common.nothingFound")} />
         }
-        renderItem={({ item }) => <PersonRow person={item} groups={groups} />}
+        renderItem={({ item }) => (
+          <View style={{ width }}>
+            <PersonRow person={item} groups={groups} />
+          </View>
+        )}
       />
       <Fab label={t("person.add")} onPress={() => addPerson()} />
     </View>
@@ -54,7 +65,7 @@ function PersonRow({ person, groups }: { person: Person; groups: Map<string, Gro
     <Pressable
       onPress={() => openPerson(person.id)}
       accessibilityRole="button"
-      style={({ pressed }) => ({
+      style={(state) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.md,
@@ -62,7 +73,7 @@ function PersonRow({ person, groups }: { person: Person; groups: Map<string, Gro
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.sm,
         borderRadius: radius.md,
-        backgroundColor: pressed ? colors.selected : colors.surface,
+        backgroundColor: isHot(state) ? colors.selected : colors.surface,
       })}
     >
       <InitialCircle letter={initialOf(person.name)} color={personColor(person, groups)} />

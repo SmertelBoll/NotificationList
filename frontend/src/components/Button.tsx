@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } fr
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { isHot } from "@/utils/useWide";
 import { AppText } from "./AppText";
 
 type Variant = "primary" | "secondary" | "danger" | "text";
@@ -42,13 +43,13 @@ export function Button({ title, onPress, variant = "primary", icon, loading, dis
       accessibilityRole="button"
       accessibilityState={{ disabled: Boolean(disabled), busy: Boolean(loading) }}
       needsOffscreenAlphaCompositing={dimmed && !dimPrimary}
-      style={({ pressed }) => [
+      style={(state) => [
         {
           minHeight: 48,
           borderRadius: radius.md,
           borderWidth: palette.border ? 1 : 0,
           borderColor: palette.border ?? undefined,
-          backgroundColor: pressed && !dimmed ? palette.pressed : bg,
+          backgroundColor: isHot(state) && !dimmed ? palette.pressed : bg,
           paddingHorizontal: spacing.lg,
           alignItems: "center",
           justifyContent: "center",

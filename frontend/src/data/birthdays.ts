@@ -78,7 +78,8 @@ export const occasionsOfYear = (people: Person[], events: EventItem[], year: num
 
 export type MonthBlock = { key: string; year: number; month: number; items: Occasion[] };
 
-const byMonth = (items: Occasion[]) => {
+// Occasions already in order, a block per month.
+export const byMonth = (items: Occasion[]) => {
   const blocks: MonthBlock[] = [];
   for (const item of items) {
     const key = item.date.slice(0, 7);
