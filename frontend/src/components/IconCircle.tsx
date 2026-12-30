@@ -34,7 +34,7 @@ export function IconCircle({
         opacity: dimmed ? 0.45 : 1,
       }}
     >
-      <AppIcon name={name} size={size * 0.55} color={contrastOn(color)} background={color} />
+      <AppIcon name={name} size={size * 0.55} color={contrastOn(color)} />
     </View>
   );
 }

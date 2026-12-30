@@ -33,11 +33,17 @@ export type Person = Base & {
   doneYear: number | null;
 };
 
-// A one-time event. It counts as archived once its date and time have passed; nothing is written for that.
+// Every so many days, weeks, months or years, counted from the event's date.
+export type Repeat = { unit: "day" | "week" | "month" | "year"; every: number };
+
+// An event: one-time, or regular with `repeat`. A one-time one counts as archived once its date and time have passed; nothing is written for that.
 export type EventItem = Base & {
   title: string;
+  // The first date, when it repeats.
   date: string;
   time: string | null;
+  // Absent on records saved before regular events existed.
+  repeat?: Repeat | null;
   color: string;
   reminder: ReminderPlan | null;
   note: string;

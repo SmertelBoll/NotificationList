@@ -17,7 +17,7 @@ export function Avatar({ icon, color, size = 48 }: { icon?: string; color?: stri
         justifyContent: "center",
       }}
     >
-      <AppIcon name={name} size={size * 0.55} color={CONTRAST_DARK} background={background} />
+      <AppIcon name={name} size={size * 0.55} color={CONTRAST_DARK} />
     </View>
   );
 }

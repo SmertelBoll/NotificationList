@@ -28,8 +28,8 @@ type ConfirmOptions = {
 
 export type ChoiceOption = { value: string; label: string; destructive?: boolean };
 
-// selected: the current value, shown filled.
-type ChooseOptions = { title: string; message?: string; options: ChoiceOption[]; cancelText?: string; selected?: string };
+// selected: the current value, shown filled. columns: many short options (months) as a grid, all in view at once.
+type ChooseOptions = { title: string; message?: string; options: ChoiceOption[]; cancelText?: string; selected?: string; columns?: number };
 
 type PromptOptions = {
   title: string;
@@ -164,21 +164,56 @@ function ChoiceView({ dialog, onClose }: { dialog: ChooseOptions; onClose: (valu
         >
           <AppText variant="heading">{dialog.title}</AppText>
           {dialog.message ? <AppText secondary>{dialog.message}</AppText> : null}
-          {/* Meant for a few options; should there be more than fit, they scroll and Cancel stays in view. */}
-          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: spacing.sm }}>
-            {dialog.options.map((option) => (
-              <Button
-                key={option.value}
-                variant={option.destructive ? "danger" : option.value === dialog.selected ? "primary" : "secondary"}
-                title={option.label}
-                onPress={() => onClose(option.value)}
-              />
-            ))}
-          </ScrollView>
+          {dialog.columns ? (
+            <ChoiceGrid dialog={dialog} columns={dialog.columns} onClose={onClose} />
+          ) : (
+            // Meant for a few options; should there be more than fit, they scroll and Cancel stays in view.
+            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: spacing.sm }}>
+              {dialog.options.map((option) => (
+                <Button
+                  key={option.value}
+                  variant={option.destructive ? "danger" : option.value === dialog.selected ? "primary" : "secondary"}
+                  title={option.label}
+                  onPress={() => onClose(option.value)}
+                />
+              ))}
+            </ScrollView>
+          )}
           <Button variant="text" title={dialog.cancelText ?? t("common.cancel")} onPress={() => onClose(null)} />
         </Pressable>
       </Pressable>
     </AppModal>
+  );
+}
+
+function ChoiceGrid({ dialog, columns, onClose }: { dialog: ChooseOptions; columns: number; onClose: (value: string | null) => void }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", margin: -spacing.xs }}>
+      {dialog.options.map((option) => {
+        const selected = option.value === dialog.selected;
+        return (
+          <View key={option.value} style={{ width: `${100 / columns}%`, padding: spacing.xs }}>
+            <Pressable
+              onPress={() => onClose(option.value)}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              style={({ pressed }) => ({
+                minHeight: 44,
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: radius.md,
+                backgroundColor: selected ? colors.accent : pressed ? colors.selected : colors.tonal,
+              })}
+            >
+              <AppText variant="label" numberOfLines={1} color={selected ? colors.onAccent : colors.text} style={{ textTransform: "capitalize" }}>
+                {option.label}
+              </AppText>
+            </Pressable>
+          </View>
+        );
+      })}
+    </View>
   );
 }
 

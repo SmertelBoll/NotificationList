@@ -43,17 +43,20 @@ export function ChoiceField({
   options,
   onChange,
   placeholder = "",
+  columns,
 }: {
   label: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
   placeholder?: string;
+  // Many short options: a grid.
+  columns?: number;
 }) {
   const dialog = useDialog();
   const current = options.find((option) => option.value === value);
   const open = async () => {
-    const picked = await dialog.choose({ title: label, options, selected: value });
+    const picked = await dialog.choose({ title: label, options, selected: value, columns });
     if (picked !== null) onChange(picked);
   };
   return (

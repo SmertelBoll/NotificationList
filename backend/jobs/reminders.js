@@ -65,7 +65,7 @@ export const runReminders = async (now = Date.now()) => {
 
 export const startReminderJob = () => {
   if (!config.vapid) {
-    console.log("web push is off: no VAPID keys");
+    console.log("web push is off: no working VAPID keys");
     return;
   }
   // Right after the start of every minute; one run at a time.

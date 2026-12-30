@@ -32,12 +32,15 @@ export const PersonModel = mongoose.model(
   })
 );
 
+const RepeatSchema = new mongoose.Schema({ unit: String, every: Number }, { _id: false });
+
 export const EventModel = mongoose.model(
   "Event",
   syncedSchema({
     title: { type: String, required: true },
     date: { type: String, required: true },
     time: { type: String, default: null },
+    repeat: { type: RepeatSchema, default: null },
     color: { type: String, required: true },
     reminder,
     note: { type: String, default: "" },

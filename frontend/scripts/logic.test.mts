@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { ageOn, birthdayIn, dayMarks, daysBetween, initialOf, isMilestone, isPast, nextBirthday, occasionsOfYear, upcomingMonths } from "../src/data/birthdays.ts";
 import { personPlan, planMoments, planOf, planReminders, PRESETS } from "../src/data/reminders.ts";
+import { datesOf, nextDate, REPEATS } from "../src/data/repeats.ts";
 import type { EventItem, Group, Person } from "../src/data/types.ts";
 
 const person = (over: Partial<Person> = {}): Person => ({ id: "p", name: "Оля", day: 5, month: 1, year: 1997, groupId: null, reminder: null, note: "", doneYear: null, ...over });
@@ -48,6 +49,36 @@ describe("events go to the archive once over", () => {
   const at = (h: number, m = 0) => new Date(2026, 11, 30, h, m);
   it("with a time: at that minute", () => assert.deepEqual([isPast(event(), at(18, 59)), isPast(event(), at(19))], [false, true]));
   it("without a time: the next day", () => assert.deepEqual([isPast(event({ time: null }), at(23, 59)), isPast(event({ time: null }), new Date(2026, 11, 31, 0, 1))], [false, true]));
+});
+
+describe("regular events", () => {
+  const every = (unit: "day" | "week" | "month" | "year", n = 1) => ({ unit, every: n });
+  it("dates: weeks, the 31st in short months, 29 February, nothing before the first", () => {
+    assert.deepEqual(datesOf(event({ repeat: every("week", 2) }), "2027-01-01", "2027-02-10"), ["2027-01-13", "2027-01-27", "2027-02-10"]);
+    assert.deepEqual(datesOf(event({ date: "2026-12-31", repeat: every("month") }), "2027-01-01", "2027-04-30"), ["2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"]);
+    assert.deepEqual(datesOf(event({ date: "2028-02-29", repeat: every("year") }), "2029-01-01", "2032-12-31"), ["2029-02-28", "2030-02-28", "2031-02-28", "2032-02-29"]);
+    assert.deepEqual(datesOf(event({ repeat: every("day") }), "2026-12-01", "2026-12-31"), ["2026-12-30", "2026-12-31"]);
+  });
+  it("never archived; today's counts until its time", () => {
+    const daily = event({ repeat: every("day") });
+    assert.equal(isPast(daily, new Date(2030, 0, 1)), false);
+    assert.equal(nextDate(daily, new Date(2027, 0, 5, 18, 59)), "2027-01-05");
+    assert.equal(nextDate(daily, new Date(2027, 0, 5, 19)), "2027-01-06");
+  });
+  it("once in the list, every time in the calendar", () => {
+    const daily = event({ repeat: every("day") });
+    assert.equal(upcomingMonths([], [daily], "2027-01-05", 1, "feb28").flatMap((b) => b.items).length, 1);
+    const year = occasionsOfYear([], [daily], 2027, "feb28");
+    assert.deepEqual([year.length, new Set(year.map((i) => i.key)).size], [365, 365]);
+  });
+  it("reminders: at the event's time on the day; a daily one doesn't announce tomorrow", () => {
+    const at8 = (repeat: EventItem["repeat"], reminder: EventItem["reminder"] = null) =>
+      planReminders({ people: [], groups: [], events: [event({ time: "08:00", repeat, reminder })] }, defaults, { now: new Date(2027, 0, 5, 7).getTime(), today: "2027-01-05", leapDay: "feb28", limit: 3 }).map((r) => local(r.when));
+    assert.deepEqual(at8(every("day")), ["2027-1-5 8:00", "2027-1-6 8:00", "2027-1-7 8:00"]);
+    assert.deepEqual(at8(every("week")), ["2027-1-5 9:00", "2027-1-6 8:00", "2027-1-12 9:00"]);
+    assert.deepEqual(at8(every("day"), planOf("sameDay", "07:30")), ["2027-1-5 7:30", "2027-1-6 7:30", "2027-1-7 7:30"]);
+  });
+  it("offered repeats are different", () => assert.equal(new Set(REPEATS.map((r) => JSON.stringify(r))).size, REPEATS.length));
 });
 
 describe("reminders", () => {

@@ -5,9 +5,10 @@ import { useI18n } from "@/i18n/I18nProvider";
 
 export const addPerson = (date?: string) =>
   router.push({ pathname: "/person/[id]", params: { id: "new", ...(date && { day: String(Number(date.slice(8))), month: String(Number(date.slice(5, 7))) }) } });
-export const addEvent = (date?: string) => router.push({ pathname: "/event/[id]", params: { id: "new", ...(date && { date }) } });
+export const addEvent = (date?: string, regular = false) =>
+  router.push({ pathname: "/event/[id]", params: { id: "new", ...(date && { date }), ...(regular && { regular: "1" }) } });
 
-// "+": a birthday or a one-time event; from the calendar, for that day.
+// "+": a birthday, a one-time or a regular event; from the calendar, for that day.
 export const useAddOccasion = () => {
   const dialog = useDialog();
   const { t } = useI18n();
@@ -17,10 +18,12 @@ export const useAddOccasion = () => {
       options: [
         { value: "person", label: t("add.birthday") },
         { value: "event", label: t("add.event") },
+        { value: "regular", label: t("add.regular") },
       ],
       selected: "person",
     });
     if (kind === "person") addPerson();
     if (kind === "event") addEvent();
+    if (kind === "regular") addEvent(undefined, true);
   }, [dialog, t]);
 };

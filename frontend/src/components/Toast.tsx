@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
-import { WINDOW_WIDTH } from "@/utils/useWide";
+import { WINDOW_WIDTH, useWide } from "@/utils/useWide";
 import { AppText } from "./AppText";
 
 type ToastOptions = { action?: { label: string; onPress: () => void }; kind?: "info" | "error"; sticky?: boolean };
@@ -42,6 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 function ToastView({ toast, onHide }: { toast: ToastState; onHide: () => void }) {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
+  const wide = useWide();
   const background = toast.kind === "error" ? colors.danger : colors.text;
   // The plate is light in the dark theme, and yellow can't be read on it.
   const action = toast.kind !== "error" && scheme === "dark" ? colors.onAccent : colors.accent;
@@ -50,7 +51,13 @@ function ToastView({ toast, onHide }: { toast: ToastState; onHide: () => void })
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: "absolute", left: spacing.md, right: spacing.md, bottom: insets.bottom + spacing.xl * 3 }}
+      style={{
+        position: "absolute",
+        left: spacing.md,
+        right: spacing.md,
+        // Above the round "+", which on a phone stands above the bottom menu.
+        bottom: insets.bottom + spacing.xl * (wide ? 3 : 5),
+      }}
     >
       <Pressable
         onPress={onHide}

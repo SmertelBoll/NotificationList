@@ -39,7 +39,7 @@ export function BirthdayFields({ value, onChange, error }: { value: BirthdayDraf
           <TextField label={t("birthday.day")} value={value.day} onChangeText={(text) => onChange({ ...value, day: digits(text) })} keyboardType="number-pad" maxLength={2} placeholder="1" />
         </View>
         <View style={{ flex: 1 }}>
-          <ChoiceField label={t("birthday.month")} value={value.month} options={months} onChange={(month) => onChange({ ...value, month })} placeholder={t("birthday.chooseMonth")} />
+          <ChoiceField label={t("birthday.month")} value={value.month} options={months} onChange={(month) => onChange({ ...value, month })} placeholder={t("birthday.chooseMonth")} columns={3} />
         </View>
         <View style={{ width: 96 }}>
           <TextField label={t("birthday.year")} value={value.year} onChangeText={(text) => onChange({ ...value, year: digits(text) })} keyboardType="number-pad" maxLength={4} placeholder="—" />

@@ -15,6 +15,7 @@ import { radius, spacing } from "@/theme/tokens";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { DIALOG_WIDTH } from "@/utils/useWide";
+import { Form } from "@/components/Form";
 import { LogoText } from "@/components/Logo";
 import { TextField, type TextInputHandle } from "@/components/TextField";
 
@@ -139,52 +140,59 @@ export default function LoginScreen() {
             </View>
           )}
 
-          <TextField
-            label={t("auth.email")}
-            value={email}
-            onChangeText={setEmail}
-            onFocus={() => offerSaved("email")}
-            onBlur={() => setTouched((value) => ({ ...value, email: true }))}
-            error={showEmailError ? t(showEmailError) : undefined}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            returnKeyType="next"
-            onSubmitEditing={() => passwordRef.current?.focus()}
-          />
-          <TextField
-            ref={passwordRef}
-            label={t("auth.password")}
-            value={password}
-            onChangeText={setPassword}
-            onFocus={() => offerSaved("password")}
-            onBlur={() => setTouched((value) => ({ ...value, password: true }))}
-            error={showPasswordError ? t(showPasswordError) : undefined}
-            hint={mode === "signUp" ? t("auth.passwordHint") : undefined}
-            secure
-            autoCapitalize="none"
-            autoComplete={mode === "signIn" ? "current-password" : "new-password"}
-            textContentType={mode === "signIn" ? "password" : "newPassword"}
-            returnKeyType={mode === "signIn" ? "go" : "next"}
-            onSubmitEditing={mode === "signIn" ? () => submit() : () => confirmRef.current?.focus()}
-          />
-          {mode === "signUp" && (
+          <Form gap={spacing.md}>
             <TextField
-              ref={confirmRef}
-              label={t("auth.confirmPassword")}
-              value={confirm}
-              onChangeText={setConfirm}
-              onBlur={() => setTouched((value) => ({ ...value, confirm: true }))}
-              error={showConfirmError ? t(showConfirmError) : undefined}
+              label={t("auth.email")}
+              id="email"
+              value={email}
+              onChangeText={setEmail}
+              onFocus={() => offerSaved("email")}
+              onBlur={() => setTouched((value) => ({ ...value, email: true }))}
+              error={showEmailError ? t(showEmailError) : undefined}
+              autoCapitalize="none"
+              autoComplete="username"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              returnKeyType="next"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+            />
+            <TextField
+              // A new field, not the same one: browsers remember what a field was for.
+              key={mode}
+              id={mode === "signIn" ? "current-password" : "new-password"}
+              ref={passwordRef}
+              label={t("auth.password")}
+              value={password}
+              onChangeText={setPassword}
+              onFocus={() => offerSaved("password")}
+              onBlur={() => setTouched((value) => ({ ...value, password: true }))}
+              error={showPasswordError ? t(showPasswordError) : undefined}
+              hint={mode === "signUp" ? t("auth.passwordHint") : undefined}
               secure
               autoCapitalize="none"
-              autoComplete="new-password"
-              textContentType="newPassword"
-              returnKeyType="go"
-              onSubmitEditing={() => submit()}
+              autoComplete={mode === "signIn" ? "current-password" : "new-password"}
+              textContentType={mode === "signIn" ? "password" : "newPassword"}
+              returnKeyType={mode === "signIn" ? "go" : "next"}
+              onSubmitEditing={mode === "signIn" ? () => submit() : () => confirmRef.current?.focus()}
             />
-          )}
+            {mode === "signUp" && (
+              <TextField
+                id="confirm-password"
+                ref={confirmRef}
+                label={t("auth.confirmPassword")}
+                value={confirm}
+                onChangeText={setConfirm}
+                onBlur={() => setTouched((value) => ({ ...value, confirm: true }))}
+                error={showConfirmError ? t(showConfirmError) : undefined}
+                secure
+                autoCapitalize="none"
+                autoComplete="new-password"
+                textContentType="newPassword"
+                returnKeyType="go"
+                onSubmitEditing={() => submit()}
+              />
+            )}
+          </Form>
 
           {hasPasswordManager && (
             <Pressable

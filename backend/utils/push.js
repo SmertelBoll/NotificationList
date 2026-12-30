@@ -29,7 +29,10 @@ export const sendPush = async (subscription, payload, now = Date.now()) => {
       await PushSubscriptionModel.deleteOne({ _id: subscription._id, endpoint: subscription.endpoint });
       return "gone";
     }
-    if (!status || status === 429 || status >= 500) return "retry";
+    if (!status || status === 429 || status >= 500) {
+      console.warn("push not sent:", status ?? error?.message);
+      return "retry";
+    }
     console.warn("push refused:", status, String(error.body ?? "").slice(0, 200));
     return "failed";
   }

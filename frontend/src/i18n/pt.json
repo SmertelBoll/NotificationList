@@ -309,5 +309,16 @@
   "push.notSubscribed": "As notificações estão desativadas neste dispositivo",
   "push.failed": "Não foi possível enviar a notificação. Tente novamente",
   "update.ready": "Há uma nova versão do site",
-  "update.reload": "Atualizar"
+  "update.reload": "Atualizar",
+  "add.regular": "Evento regular",
+  "repeat.label": "Repetição",
+  "repeat.none": "Não se repete",
+  "repeat.day1": "Todos os dias",
+  "repeat.week1": "Todas as semanas",
+  "repeat.week2": "A cada 2 semanas",
+  "repeat.month1": "Todos os meses",
+  "repeat.month3": "A cada 3 meses",
+  "repeat.month6": "A cada 6 meses",
+  "repeat.year1": "Todos os anos",
+  "repeat.hint": "A data acima é a primeira vez. Com hora definida, o lembrete do próprio dia chega nessa hora. Os eventos diários lembram só no próprio dia"
 }

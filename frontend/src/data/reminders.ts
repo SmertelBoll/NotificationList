@@ -1,5 +1,6 @@
-import type { EventItem, Group, Person, ReminderPlan } from "./types";
-import { addDays, compareIso } from "../utils/dates.ts";
+import type { EventItem, Group, Person, ReminderPlan, Repeat } from "./types";
+import { addDays } from "../utils/dates.ts";
+import { datesOf, repeatDays } from "./repeats.ts";
 import { ageOn, occurrencesFrom, type LeapDay } from "./birthdays.ts";
 
 // The ready-made reminder types, from "nothing" to "start two months ahead". Names and hints: "plan.<id>" and
@@ -44,14 +45,23 @@ export const momentOf = (date: string, time: string) => {
   return new Date(year, month - 1, day, hours, minutes).getTime();
 };
 
+// "A week before" makes no sense for something that comes every day: only days shorter than the time between two dates
+// stay, or the closest one if none is.
+const daysFor = (days: number[], repeat: Repeat | null | undefined) => {
+  if (!repeat || !days.length) return days;
+  const short = days.filter((day) => day < repeatDays(repeat));
+  return short.length ? short : [Math.min(...days)];
+};
+
 // Moments of one plan for one date, earliest first. daysLeft null: the "in an hour" reminder.
-// An event's reminders never come after the event itself.
-export const planMoments = (plan: ReminderPlan, date: string, usualTime: string, eventTime: string | null = null) => {
+// An event's reminders never come after the event itself. A regular one with a time (medicine at 8:00) reminds on the
+// day at that very time, unless the type has a time of its own.
+export const planMoments = (plan: ReminderPlan, date: string, usualTime: string, eventTime: string | null = null, repeat: Repeat | null = null) => {
   const time = plan.time ?? usualTime;
   const start = eventTime ? momentOf(date, eventTime) : null;
-  const moments: { when: number; daysLeft: number | null }[] = [...new Set(plan.days)]
-    .map((daysLeft) => ({ when: momentOf(addDays(date, -daysLeft), time), daysLeft }))
-    .filter(({ when }) => start === null || when < start);
+  const moments: { when: number; daysLeft: number | null }[] = [...new Set(daysFor(plan.days, repeat))]
+    .map((daysLeft) => ({ when: repeat && eventTime && !plan.time && daysLeft === 0 ? momentOf(date, eventTime) : momentOf(addDays(date, -daysLeft), time), daysLeft }))
+    .filter(({ when }) => start === null || when < start || (repeat && when === start));
   if (plan.hourBefore && start !== null) moments.push({ when: start - 60 * 60 * 1000, daysLeft: null });
   return moments.sort((a, b) => a.when - b.when);
 };
@@ -62,6 +72,9 @@ export type PlannedReminder = {
   daysLeft: number | null;
   date: string;
 } & ({ kind: "person"; person: Person; age: number | null } | { kind: "event"; event: EventItem });
+
+// Regular events are looked at this far ahead: a yearly one with a reminder months before is always within it.
+const REPEAT_DAYS_AHEAD = 800;
 
 // Every reminder still ahead, soonest first, at most `limit`. Two birthdays of each person are looked at: with a plan
 // that starts months ahead, next year's reminders can begin soon after this year's birthday.
@@ -82,9 +95,10 @@ export const planReminders = (
     }
   }
   for (const event of events) {
-    if (compareIso(event.date, today) < 0) continue;
-    for (const { when, daysLeft } of planMoments(eventPlan(event, defaults), event.date, defaults.reminderTime, event.time)) {
-      planned.push({ id: `e:${event.id}:${event.date}:${daysLeft ?? "h"}`, when, daysLeft, date: event.date, kind: "event", event });
+    for (const date of datesOf(event, today, event.repeat ? addDays(today, REPEAT_DAYS_AHEAD) : "9999-12-31")) {
+      for (const { when, daysLeft } of planMoments(eventPlan(event, defaults), date, defaults.reminderTime, event.time, event.repeat)) {
+        planned.push({ id: `e:${event.id}:${date}:${daysLeft ?? "h"}`, when, daysLeft, date, kind: "event", event });
+      }
     }
   }
   return planned.filter((item) => item.when > now).sort((a, b) => a.when - b.when).slice(0, limit);

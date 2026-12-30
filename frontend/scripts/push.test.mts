@@ -25,7 +25,10 @@ it("the server and the app work out the same reminders", () => {
   })) as Person[];
   const events = Array.from({ length: 30 }, (_, i) => ({
     id: `e${i}`, title: "", note: "", color: "", date: `2027-0${(i % 7) + 2}-1${i % 9}`, time: i % 2 ? `${String(i % 24).padStart(2, "0")}:15` : null, reminder: plans[i % plans.length],
+    repeat: i % 3 ? { unit: (["day", "week", "month", "year"] as const)[i % 4], every: (i % 5) + 1 } : null,
   })) as EventItem[];
+  // Begun long ago, on the last day of a month.
+  events.push({ ...events[1], id: "old", date: "2025-08-31", repeat: { unit: "month", every: 1 } });
   const settings = { reminderTime: "09:00", birthdayReminder: planOf("weekAndDay"), eventReminder: planOf("dayBefore"), leapDay: "mar1" as const };
   const app = planReminders({ people, groups, events }, settings, { now, today: "2027-02-20", leapDay: "mar1", limit: 1e6 })
     .filter((item) => item.when <= to)

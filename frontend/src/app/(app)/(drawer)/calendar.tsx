@@ -135,6 +135,15 @@ function CalendarScreen() {
               addEvent(day!);
             }}
           />
+          <Button
+            title={t("add.regular")}
+            icon="calendar-sync-outline"
+            variant="secondary"
+            onPress={() => {
+              close();
+              addEvent(day!, true);
+            }}
+          />
         </View>
       </AppSheet>
     </View>

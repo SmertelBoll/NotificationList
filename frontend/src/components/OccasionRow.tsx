@@ -2,6 +2,7 @@ import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { initialOf, isMilestone, type Occasion } from "@/data/birthdays";
+import { repeatId } from "@/data/repeats";
 import { personColor, useSettings } from "@/data/look";
 import type { Group } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -45,7 +46,7 @@ export function OccasionRow({
   const age = item.kind === "person" && showAge ? item.age : null;
   const details = person
     ? [age !== null ? t("birthdays.turns", { count: age }) : null, person.groupId ? groups.get(person.groupId)?.name : null]
-    : [event!.time, event!.note.split("\n")[0]];
+    : [event!.time, event!.repeat ? t(`repeat.${repeatId(event!.repeat)}`) : null, event!.note.split("\n")[0]];
   const subtitle = details.filter(Boolean).join(" · ");
   const done = person !== null && person.doneYear === Number(item.date.slice(0, 4));
 

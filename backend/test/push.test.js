@@ -2,6 +2,7 @@ import { api, login, register, startServer, stopServer } from "./helpers.js";
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 
 let app;
 let http;
@@ -195,4 +196,48 @@ it("every language has the texts", () => {
   const texts = JSON.parse(fs.readFileSync(new URL("../i18n/push.json", import.meta.url)));
   assert.equal(Object.keys(texts).length, 8);
   for (const dictionary of Object.values(texts)) assert.ok(dictionary["notify.personToday"] && dictionary["settings.testBody"]);
+});
+
+describe("regular events", () => {
+  it("are kept, and remind every time at their time", async () => {
+    const event = { title: "Ліки", date: "2027-03-01", time: "08:00", repeat: { unit: "day", every: 1 }, color: "#42a5f5", reminder: null, note: "" };
+    const user = await newUser("regular", [["events", 40, event]]);
+    const { body } = await http.get("/sync/pull?since=0", user.accessToken);
+    assert.match(JSON.stringify(body), /"repeat":\{"unit":"day","every":1\}/);
+    await http.put("/push/subscription", subscription("phone"), user.accessToken);
+    // 08:00 in Kyiv is 06:00 UTC.
+    await runFrom("2027-03-09T05:59:00Z", "2027-03-09T06:00:10Z");
+    await runReminders(at("2027-03-10T05:59:50Z"));
+    await runReminders(at("2027-03-10T06:00:10Z"));
+    assert.equal(sent.length, 2);
+    assert.notEqual(sent[0].id, sent[1].id);
+    assert.match(sent[0].title, /Ліки/);
+    // Still true after the start, until midnight.
+    assert.equal(sent[0].expiresAt, at("2027-03-09T22:00:00Z"));
+  });
+  it("refuse a repeat that isn't one", async () => {
+    const user = await newUser("badrepeat");
+    const data = { title: "x", date: "2027-03-01", color: "#42a5f5", repeat: { unit: "hour", every: 0 } };
+    const { body } = await http.post("/sync/push", { epoch: user.user.dataEpoch, changes: [{ collection: "events", id: id(41), op: "upsert", data }] }, user.accessToken);
+    assert.notEqual(body.results?.[0]?.status, "applied");
+  });
+});
+
+describe("VAPID keys", () => {
+  const load = (env) =>
+    execFileSync(process.execPath, ["--input-type=module", "-e", 'const { config } = await import("./config.js"); console.log(JSON.stringify(config.vapid))'], {
+      cwd: new URL("..", import.meta.url),
+      env: { ...process.env, ...env },
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey } = process.env;
+  it("are cleaned of what gets pasted along", () => {
+    const vapid = JSON.parse(load({ VAPID_PUBLIC_KEY: ` "${publicKey}" `, VAPID_PRIVATE_KEY: `VAPID_PRIVATE_KEY=${privateKey}\n` }));
+    assert.deepEqual([vapid.publicKey, vapid.privateKey], [publicKey, privateKey]);
+  });
+  it("that are not a pair turn web push off instead of failing on every send", () => {
+    assert.equal(load({ VAPID_PRIVATE_KEY: "c29tZXRoaW5nIGVsc2U" }), "null");
+    assert.equal(load({ VAPID_PRIVATE_KEY: Buffer.alloc(32, 7).toString("base64url") }), "null");
+  });
 });

@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { FlatList, ScrollView, View } from "react-native";
 import { isPast, upcomingMonths } from "@/data/birthdays";
+import { nextDate } from "@/data/repeats";
 import { useCollection } from "@/data/hooks";
 import { useGroupMap, useSettings, useToday } from "@/data/look";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -42,9 +43,9 @@ function BirthdaysScreen() {
   const needle = useDeferredValue(query.trim().toLocaleLowerCase());
   // A deleted group no longer filters.
   const groupId = picked && groupMap.has(picked) ? picked : null;
-  // An event leaves the list at its time (the clock ticks twice a minute).
-  const current = events.filter((event) => !isPast(event, new Date()));
-  const currentKey = current.map((event) => event.id).join();
+  // An event leaves the list at its time (the clock ticks twice a minute); a regular one moves to its next date.
+  const current = events.filter((event) => !isPast(event, new Date())).map((event) => (event.repeat ? { ...event, date: nextDate(event, new Date()) } : event));
+  const currentKey = current.map((event) => `${event.id}${event.date}`).join();
 
   const months = useMemo(() => {
     const matches = (text: string) => text.toLocaleLowerCase().includes(needle);

@@ -1,9 +1,9 @@
 import { Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import type { IconName } from "@/constants/appearance";
 import { useTheme } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
+import { useBottomInset } from "@/utils/useBottomInset";
 
 // Round "+" pinned to the bottom of list screens (spec 5.1, 7.1, 8.1): floats, so it stays fully round.
 // "corner": inside a card, at its bottom right (the "+" on Home's chart, spec 2.2).
@@ -21,11 +21,11 @@ export function Fab({
   size?: number;
 }) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset();
   const position =
     placement === "corner"
       ? ({ position: "absolute", right: spacing.md, bottom: spacing.md } as const)
-      : ({ position: "absolute", left: 0, right: 0, bottom: insets.bottom + spacing.md, alignItems: "center" } as const);
+      : ({ position: "absolute", left: 0, right: 0, bottom: bottomInset + spacing.md, alignItems: "center" } as const);
   return (
     <View pointerEvents="box-none" style={position}>
       <Pressable

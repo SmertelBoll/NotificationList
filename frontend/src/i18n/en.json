@@ -307,5 +307,16 @@
   "push.notSubscribed": "Notifications are off on this device",
   "push.failed": "Couldn’t send the notification. Try again",
   "update.ready": "A new version of the site is out",
-  "update.reload": "Update"
+  "update.reload": "Update",
+  "add.regular": "Regular event",
+  "repeat.label": "Repeats",
+  "repeat.none": "Doesn't repeat",
+  "repeat.day1": "Every day",
+  "repeat.week1": "Every week",
+  "repeat.week2": "Every 2 weeks",
+  "repeat.month1": "Every month",
+  "repeat.month3": "Every 3 months",
+  "repeat.month6": "Every 6 months",
+  "repeat.year1": "Every year",
+  "repeat.hint": "The date above is the first time. With a time set, the reminder on the day comes at that very time. Daily events remind only on the day"
 }

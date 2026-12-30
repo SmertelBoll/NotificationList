@@ -3,6 +3,7 @@ import { api } from "@/api/client";
 import type { User } from "@/api/types";
 import { fileDate } from "@/utils/files";
 import { buildXlsx, XLSX_MIME, type Cell } from "@/utils/xlsx";
+import { repeatId } from "./repeats";
 import { getSnapshot, setMeta, wipeLocal } from "./store";
 import { requestSync } from "./sync";
 import { COLLECTIONS, type Collection, type EntityMap } from "./types";
@@ -26,12 +27,12 @@ export const exportToExcel = (t: Translate): OutputFile => {
     ...people.map((person) => [person.name, person.day, person.month, person.year, groups.get(person.groupId ?? "") ?? "", person.note]),
   ];
   const eventRows: Cell[][] = [
-    [t("event.title"), t("event.date"), t("event.time"), t("common.note")],
-    ...events.map((event) => [event.title, event.date, event.time, event.note]),
+    [t("event.title"), t("event.date"), t("event.time"), t("repeat.label"), t("common.note")],
+    ...events.map((event) => [event.title, event.date, event.time, event.repeat ? t(`repeat.${repeatId(event.repeat)}`) : null, event.note]),
   ];
   const bytes = buildXlsx([
     { name: t("nav.birthdays"), rows: peopleRows, widths: [28, 8, 8, 8, 18, 50] },
-    { name: t("data.events"), rows: eventRows, widths: [28, 12, 8, 50] },
+    { name: t("data.events"), rows: eventRows, widths: [28, 12, 8, 20, 50] },
   ]);
   return { name: `NotificationList-${fileDate()}.xlsx`, bytes, mimeType: XLSX_MIME };
 };

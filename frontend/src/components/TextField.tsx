@@ -45,6 +45,7 @@ export function TextField({ ref, label, error, hint, secure, onFocus, onBlur, st
       >
         <TextInput
           ref={ref}
+          accessibilityLabel={label}
           placeholderTextColor={colors.textSecondary}
           secureTextEntry={secure && hidden}
           onFocus={(event) => {

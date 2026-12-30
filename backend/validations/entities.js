@@ -27,12 +27,17 @@ export const entitySchemas = {
       doneYear: z.number().int().min(1900).max(2300).nullable().default(null),
     })
     .refine(isBirthday, { message: "no such date", path: ["day"] }),
-  // One-time events. Archived is not stored: an event is in the archive once its date and time have passed.
+  // One-time and regular events. Archived is not stored: a one-time event is in the archive once its date and time have passed.
   events: z.object({
     title: z.string().trim().min(1).max(80),
     date: localDate,
     // null: the whole day.
     time: time.nullable().default(null),
+    // null: one time. Otherwise every so many days, weeks, months or years from `date` on.
+    repeat: z
+      .object({ unit: z.enum(["day", "week", "month", "year"]), every: z.number().int().min(1).max(99) })
+      .nullable()
+      .default(null),
     color,
     // null: the user's default for events (settings.eventReminder).
     reminder: reminderPlan.nullable().default(null),

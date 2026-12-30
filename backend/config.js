@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import dns from "dns";
 import * as dotenv from "dotenv";
 dotenv.config({ quiet: true });
@@ -17,9 +18,31 @@ if (dnsServers.length) dns.setServers(dnsServers);
 const corsOrigins = list(process.env.CORS_ORIGINS);
 
 // Web Push. The contact address push services want is the site itself (or VAPID_SUBJECT): no personal email needed.
+// As pasted into a dashboard: with spaces, quotes or the name in front.
+const pastedKey = (name) => (process.env[name] ?? "").trim().replace(new RegExp(`^${name}\\s*=\\s*`), "").replace(/^["']|["']$/g, "").replace(/=+$/, "");
+
+// The keys must be a pair; a wrong one would only show up as notifications that never arrive.
+const vapidProblem = (publicKey, privateKey) => {
+  const secret = Buffer.from(privateKey, "base64url");
+  if (secret.length !== 32) return `VAPID_PRIVATE_KEY is not a key (${privateKey.length} characters, 43 expected)`;
+  const pair = crypto.createECDH("prime256v1");
+  try {
+    pair.setPrivateKey(secret);
+  } catch {
+    return "VAPID_PRIVATE_KEY is not a valid key";
+  }
+  return pair.getPublicKey("base64url") === publicKey ? null : "VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are not a pair";
+};
+
 const vapid = (() => {
-  const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey } = process.env;
+  const publicKey = pastedKey("VAPID_PUBLIC_KEY");
+  const privateKey = pastedKey("VAPID_PRIVATE_KEY");
   if (!publicKey || !privateKey) return null;
+  const problem = vapidProblem(publicKey, privateKey);
+  if (problem) {
+    console.error("web push is off:", problem);
+    return null;
+  }
   const site = corsOrigins.find((origin) => origin.startsWith("https://"));
   return { publicKey, privateKey, subject: process.env.VAPID_SUBJECT || site || "mailto:admin@example.com" };
 })();

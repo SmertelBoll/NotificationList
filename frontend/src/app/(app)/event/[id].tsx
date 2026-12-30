@@ -8,7 +8,8 @@ import { isPast } from "@/data/birthdays";
 import { useRecord } from "@/data/hooks";
 import { useSettings, useToday } from "@/data/look";
 import { removeEntity, saveEntity } from "@/data/store";
-import type { EventItem, ReminderPlan } from "@/data/types";
+import { nextDate, repeatId, REPEATS } from "@/data/repeats";
+import type { EventItem, ReminderPlan, Repeat } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
@@ -21,6 +22,7 @@ import { useUnsavedGuard } from "@/utils/useUnsavedGuard";
 import { AppText } from "@/components/AppText";
 import { useDialog } from "@/components/AppDialog";
 import { BottomActionButton } from "@/components/BottomActionButton";
+import { Chip } from "@/components/Chip";
 import { ColorPicker } from "@/components/ColorPicker";
 import { DateField } from "@/components/DateField";
 import { DeleteButton } from "@/components/form/DeleteButton";
@@ -31,15 +33,16 @@ import { TextField } from "@/components/TextField";
 import { TimeField, isValidTime } from "@/components/TimeField";
 import { withSkeleton } from "@/components/withSkeleton";
 
-type FormValues = { title: string; date: string; time: string; color: string; reminder: ReminderPlan | null; note: string };
+type FormValues = { title: string; date: string; time: string; repeat: Repeat | null; color: string; reminder: ReminderPlan | null; note: string };
 
 function EventScreen() {
-  const params = useLocalSearchParams<{ id: string; date?: string }>();
+  const params = useLocalSearchParams<{ id: string; date?: string; regular?: string }>();
   const existing = useRecord("events", params.id === "new" ? null : params.id);
   const [initial] = useState<FormValues>(() => ({
     title: existing?.title ?? "",
     date: existing?.date ?? params.date ?? todayLocal(),
     time: existing?.time ?? "",
+    repeat: existing?.repeat ?? (params.regular ? { unit: "week", every: 1 } : null),
     color: existing?.color ?? DEFAULT_COLOR,
     reminder: existing?.reminder ?? null,
     note: existing?.note ?? "",
@@ -48,7 +51,7 @@ function EventScreen() {
   return <EventForm initial={initial} existing={existing} />;
 }
 
-// A one-time event. One that is over sits in the archive; moving it to a later date brings it back.
+// A one-time or regular event. A one-time one that is over sits in the archive; moving it to a later date brings it back.
 function EventForm({ initial, existing }: { initial: FormValues; existing: EventItem | undefined }) {
   const { colors } = useTheme();
   const { t } = useI18n();
@@ -69,7 +72,9 @@ function EventForm({ initial, existing }: { initial: FormValues; existing: Event
   const titleError = values.title.trim() ? null : "common.required";
   const timeError = values.time && !isValidTime(values.time) ? "time.invalid" : null;
   const invalid = Boolean(titleError || timeError);
-  const over = !timeError && isPast({ date: values.date, time: values.time || null }, new Date());
+  const over = !timeError && isPast({ date: values.date, time: values.time || null, repeat: values.repeat }, new Date());
+  const next = timeError ? values.date : nextDate({ date: values.date, time: values.time || null, repeat: values.repeat }, new Date());
+  const repeats = [null, ...REPEATS];
 
   const save = () => {
     setSubmitted(true);
@@ -83,6 +88,7 @@ function EventForm({ initial, existing }: { initial: FormValues; existing: Event
           title: values.title.trim(),
           date: values.date,
           time: values.time || null,
+          repeat: values.repeat,
           color: values.color,
           reminder: values.reminder,
           note: values.note.trim(),
@@ -112,17 +118,33 @@ function EventForm({ initial, existing }: { initial: FormValues; existing: Event
         <View style={{ gap: spacing.xs }}>
           <DateField label={t("event.date")} value={values.date} onChange={(date) => set({ date })} />
           {/* The field itself says "Today". */}
-          {values.date !== today && (
+          {next !== today && (
             <AppText variant="caption" secondary>
-              {when(values.date, today)}
+              {when(next, today)}
             </AppText>
           )}
         </View>
         <View style={{ gap: spacing.xs }}>
           <TimeField label={t("event.time")} value={values.time} onChange={(time) => set({ time })} placeholder={t("event.allDay")} error={submitted && timeError ? t(timeError) : undefined} />
-          <AppText variant="caption" secondary>
-            {t("event.archiveHint")}
-          </AppText>
+          {!values.repeat && (
+            <AppText variant="caption" secondary>
+              {t("event.archiveHint")}
+            </AppText>
+          )}
+        </View>
+        <View style={{ gap: spacing.sm }}>
+          <AppText variant="label">{t("repeat.label")}</AppText>
+          <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+            {repeats.map((repeat) => {
+              const id = repeat ? repeatId(repeat) : "none";
+              return <Chip key={id} label={t(`repeat.${id}`)} active={id === (values.repeat ? repeatId(values.repeat) : "none")} onPress={() => set({ repeat })} />;
+            })}
+          </View>
+          {values.repeat && (
+            <AppText variant="caption" secondary>
+              {t("repeat.hint")}
+            </AppText>
+          )}
         </View>
         <ReminderField
           label={t("reminders.type")}

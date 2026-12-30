@@ -1,5 +1,6 @@
 import type { EventItem, Person } from "./types";
 import { compareIso, toLocalDate } from "../utils/dates.ts";
+import { datesOf } from "./repeats.ts";
 
 // Dates of birthdays and what the list and the calendar show.
 
@@ -41,8 +42,9 @@ export const isMilestone = (age: number | null) => age !== null && (age === 18 |
 // Whole days between two dates; UTC, so a clock change in between doesn't matter.
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
-// An event without a time lasts until the end of its day; one with a time until that minute.
-export const isPast = (event: Pick<EventItem, "date" | "time">, now: Date) => {
+// A regular event is never over. One without a time lasts until the end of its day; one with a time until that minute.
+export const isPast = (event: Pick<EventItem, "date" | "time" | "repeat">, now: Date) => {
+  if (event.repeat) return false;
   const today = toLocalDate(now);
   if (event.date !== today) return event.date < today;
   return event.time !== null && event.time <= `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -66,19 +68,27 @@ export const occasionsOfYear = (people: Person[], events: EventItem[], year: num
     const date = birthdayIn(person, year, leapDay);
     list.push({ key: `${person.id}:${year}`, date, kind: "person", person, age: ageOn(person, date) });
   }
-  for (const event of events) if (Number(event.date.slice(0, 4)) === year) list.push({ key: event.id, date: event.date, kind: "event", event });
+  for (const event of events) {
+    for (const date of datesOf(event, `${year}-01-01`, `${year}-12-31`)) list.push({ key: event.repeat ? `${event.id}:${date}` : event.id, date, kind: "event", event });
+  }
   return list.sort((a, b) => compareIso(a.date, b.date) || compareIso(orderOf(a), orderOf(b)) || nameOf(a).localeCompare(nameOf(b)));
 };
 
 export type MonthBlock = { key: string; year: number; month: number; items: Occasion[] };
 
 // The Birthdays list: from today on, `years` years ahead, one block per month that has anything.
+// A regular event is there once, with its next date: a daily one would bury the rest.
 export const upcomingMonths = (people: Person[], events: EventItem[], today: string, years: number, leapDay: LeapDay): MonthBlock[] => {
   const blocks: MonthBlock[] = [];
+  const shown = new Set<string>();
   const thisYear = Number(today.slice(0, 4));
   for (let year = thisYear; year <= thisYear + years; year += 1) {
     for (const item of occasionsOfYear(people, events, year, leapDay)) {
       if (item.date < today) continue;
+      if (item.kind === "event" && item.event.repeat) {
+        if (shown.has(item.event.id)) continue;
+        shown.add(item.event.id);
+      }
       const key = item.date.slice(0, 7);
       if (blocks.at(-1)?.key !== key) blocks.push({ key, year, month: Number(key.slice(5)) - 1, items: [] });
       blocks.at(-1)!.items.push(item);

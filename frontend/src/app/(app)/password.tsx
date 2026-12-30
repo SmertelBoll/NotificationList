@@ -13,6 +13,7 @@ import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useBottomSpace } from "@/utils/useBottomSpace";
 import { AppText } from "@/components/AppText";
 import { BottomActionButton } from "@/components/BottomActionButton";
+import { Form } from "@/components/Form";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { TextField, type TextInputHandle } from "@/components/TextField";
 import { useToast } from "@/components/Toast";
@@ -25,7 +26,7 @@ const MIN_LENGTH = 8;
 function PasswordScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
-  const { acceptUser } = useAuth();
+  const { user, acceptUser } = useAuth();
   const toast = useToast();
   const bottomSpace = useBottomSpace();
 
@@ -76,52 +77,57 @@ function PasswordScreen() {
         contentContainerStyle={{ padding: spacing.md, gap: spacing.md, paddingBottom: bottomSpace }}
       >
         <AppText secondary>{t("password.hint")}</AppText>
-        <TextField
-          label={t("password.current")}
-          value={current}
-          onChangeText={(text) => {
-            setCurrent(text);
-            if (serverError?.field === "current") setServerError(null);
-          }}
-          error={shown("current")}
-          secure
-          autoFocus
-          autoCapitalize="none"
-          autoComplete="current-password"
-          textContentType="password"
-          returnKeyType="next"
-          onSubmitEditing={() => nextRef.current?.focus()}
-        />
-        <TextField
-          ref={nextRef}
-          label={t("password.new")}
-          value={next}
-          onChangeText={(text) => {
-            setNext(text);
-            if (serverError?.field === "next") setServerError(null);
-          }}
-          error={shown("next")}
-          hint={t("auth.passwordHint")}
-          secure
-          autoCapitalize="none"
-          autoComplete="new-password"
-          textContentType="newPassword"
-          returnKeyType="next"
-          onSubmitEditing={() => repeatRef.current?.focus()}
-        />
-        <TextField
-          ref={repeatRef}
-          label={t("password.repeat")}
-          value={repeat}
-          onChangeText={setRepeat}
-          error={shown("repeat")}
-          secure
-          autoCapitalize="none"
-          autoComplete="new-password"
-          textContentType="newPassword"
-          returnKeyType="go"
-          onSubmitEditing={save}
-        />
+        <Form gap={spacing.md} username={user?.email ?? ""}>
+          <TextField
+            id="current-password"
+            label={t("password.current")}
+            value={current}
+            onChangeText={(text) => {
+              setCurrent(text);
+              if (serverError?.field === "current") setServerError(null);
+            }}
+            error={shown("current")}
+            secure
+            autoFocus
+            autoCapitalize="none"
+            autoComplete="current-password"
+            textContentType="password"
+            returnKeyType="next"
+            onSubmitEditing={() => nextRef.current?.focus()}
+          />
+          <TextField
+            id="new-password"
+            ref={nextRef}
+            label={t("password.new")}
+            value={next}
+            onChangeText={(text) => {
+              setNext(text);
+              if (serverError?.field === "next") setServerError(null);
+            }}
+            error={shown("next")}
+            hint={t("auth.passwordHint")}
+            secure
+            autoCapitalize="none"
+            autoComplete="new-password"
+            textContentType="newPassword"
+            returnKeyType="next"
+            onSubmitEditing={() => repeatRef.current?.focus()}
+          />
+          <TextField
+            id="confirm-password"
+            ref={repeatRef}
+            label={t("password.repeat")}
+            value={repeat}
+            onChangeText={setRepeat}
+            error={shown("repeat")}
+            secure
+            autoCapitalize="none"
+            autoComplete="new-password"
+            textContentType="newPassword"
+            returnKeyType="go"
+            onSubmitEditing={save}
+          />
+        </Form>
       </KeyboardAwareScrollView>
       <BottomActionButton title={t("common.save")} onPress={save} loading={saving} />
     </View>

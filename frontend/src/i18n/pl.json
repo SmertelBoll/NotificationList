@@ -323,5 +323,16 @@
   "push.notSubscribed": "Powiadomienia na tym urządzeniu są wyłączone",
   "push.failed": "Nie udało się wysłać powiadomienia. Spróbuj ponownie",
   "update.ready": "Jest nowa wersja strony",
-  "update.reload": "Odśwież"
+  "update.reload": "Odśwież",
+  "add.regular": "Wydarzenie cykliczne",
+  "repeat.label": "Powtarzanie",
+  "repeat.none": "Nie powtarza się",
+  "repeat.day1": "Codziennie",
+  "repeat.week1": "Co tydzień",
+  "repeat.week2": "Co 2 tygodnie",
+  "repeat.month1": "Co miesiąc",
+  "repeat.month3": "Co 3 miesiące",
+  "repeat.month6": "Co pół roku",
+  "repeat.year1": "Co rok",
+  "repeat.hint": "Data powyżej to pierwszy raz. Jeśli podano godzinę, przypomnienie w dniu wydarzenia przyjdzie właśnie wtedy. Codzienne wydarzenia przypominają tylko w danym dniu"
 }

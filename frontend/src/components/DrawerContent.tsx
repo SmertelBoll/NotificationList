@@ -7,6 +7,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { useBottomInset } from "@/utils/useBottomInset";
 import { useSystemBack } from "@/utils/useSystemBack";
 import { AppText } from "./AppText";
 import { Avatar } from "./Avatar";
@@ -54,6 +55,7 @@ function SideMenu({ current, go }: { current: string | undefined; go: (route: st
   const { t } = useI18n();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.surface }}>
@@ -110,7 +112,7 @@ function SideMenu({ current, go }: { current: string | undefined; go: (route: st
         })}
       </DrawerContentScrollView>
 
-      <View style={{ paddingBottom: insets.bottom, borderTopWidth: 1, borderTopColor: colors.selected }}>
+      <View style={{ paddingBottom: bottomInset, borderTopWidth: 1, borderTopColor: colors.selected }}>
         <SyncIndicator />
       </View>
     </View>

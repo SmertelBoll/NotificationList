@@ -309,5 +309,16 @@
   "push.notSubscribed": "Les notifications sont désactivées sur cet appareil",
   "push.failed": "Impossible d’envoyer la notification. Réessayez",
   "update.ready": "Une nouvelle version du site est disponible",
-  "update.reload": "Actualiser"
+  "update.reload": "Actualiser",
+  "add.regular": "Événement régulier",
+  "repeat.label": "Répétition",
+  "repeat.none": "Ne se répète pas",
+  "repeat.day1": "Chaque jour",
+  "repeat.week1": "Chaque semaine",
+  "repeat.week2": "Toutes les 2 semaines",
+  "repeat.month1": "Chaque mois",
+  "repeat.month3": "Tous les 3 mois",
+  "repeat.month6": "Tous les 6 mois",
+  "repeat.year1": "Chaque année",
+  "repeat.hint": "La date ci-dessus est la première fois. Si une heure est indiquée, le rappel du jour même arrive à cette heure. Les événements quotidiens ne sont rappelés que le jour même"
 }
