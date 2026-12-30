@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import type { Occasion } from "@/data/birthdays";
 import { personColor } from "@/data/look";
@@ -8,6 +8,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { formatDayMonth, formatMonthTitle, monthGrid, weekdayNames } from "@/utils/dates";
 import { useWhen } from "@/utils/useOccasionText";
+import { useWheelSteps } from "@/utils/useWheelSteps";
 import { isHot } from "@/utils/useWide";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
@@ -32,6 +33,7 @@ type Props = {
 };
 
 // The calendar on a computer: one month over the whole screen, with names in it, and the picked day beside it.
+// The arrows and the wheel go from month to month.
 export function CalendarDesk({ today, firstDay, byDate, groups, years, filters }: Props) {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
@@ -47,7 +49,10 @@ export function CalendarDesk({ today, firstDay, byDate, groups, years, filters }
   const cells = monthGrid(year, month, firstDay);
   const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, i) => cells[week * 7 + i] ?? null));
   const lines = Math.max(1, Math.floor((gridHeight / weeks.length - NUMBER_ROOM) / LINE));
-  const move = (by: number) => setShown(Math.min(years[1] * 12 + 11, Math.max(years[0] * 12, shown + by)));
+  const [firstYear, lastYear] = years;
+  const move = useCallback((by: number) => setShown((value) => Math.min(lastYear * 12 + 11, Math.max(firstYear * 12, value + by))), [firstYear, lastYear]);
+  const card = useRef<ComponentRef<typeof View>>(null);
+  useWheelSteps(card, move);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -72,7 +77,7 @@ export function CalendarDesk({ today, firstDay, byDate, groups, years, filters }
         }
       />
       <View style={{ flex: 1, flexDirection: "row", gap: spacing.md, padding: spacing.lg, paddingTop: spacing.sm }}>
-        <View style={{ flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, overflow: "hidden" }}>
+        <View ref={card} style={{ flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, overflow: "hidden" }}>
           <View style={{ flexDirection: "row", paddingVertical: spacing.sm }}>
             {weekdayNames(lang, firstDay).map((name) => (
               <AppText key={name} variant="caption" secondary style={{ flex: 1, textAlign: "center", textTransform: "capitalize" }}>
