@@ -16,7 +16,7 @@ export const reserveSeq = async (userId, count) => {
   const user = await UserModel.findByIdAndUpdate(
     userId,
     { $inc: { syncSeq: count } },
-    { new: true, projection: { syncSeq: 1 } }
+    { returnDocument: "after", projection: { syncSeq: 1 } }
   ).lean();
   if (!user) throw new AppError(404, "user.notFound");
   return user.syncSeq - count;

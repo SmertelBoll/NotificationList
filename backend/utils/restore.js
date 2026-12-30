@@ -87,6 +87,6 @@ export const restoreBackup = (userId, body) =>
     const set = {};
     for (const [key, value] of Object.entries(settings?.data ?? {})) set[`settings.${key}`] = value;
     // Other devices see a new epoch and download everything again.
-    const user = await UserModel.findByIdAndUpdate(userId, { $inc: { dataEpoch: 1 }, $set: set }, { new: true });
+    const user = await UserModel.findByIdAndUpdate(userId, { $inc: { dataEpoch: 1 }, $set: set }, { returnDocument: "after" });
     return { user: user.toPublic() };
   });

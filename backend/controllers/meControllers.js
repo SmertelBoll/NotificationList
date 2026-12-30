@@ -29,7 +29,7 @@ export const updateMe = async (req, res) => {
     update[`settings.${key}`] = value;
   }
 
-  const user = await UserModel.findByIdAndUpdate(req.userId, { $set: update }, { new: true, runValidators: true });
+  const user = await UserModel.findByIdAndUpdate(req.userId, { $set: update }, { returnDocument: "after", runValidators: true });
   if (!user) throw new AppError(404, "user.notFound");
   res.json({ user: user.toPublic() });
 };

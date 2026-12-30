@@ -62,7 +62,7 @@ export const resendFailed = async (now) => {
     const row = await PushLogModel.findOneAndUpdate(
       { status: "retry", nextAt: { $lte: new Date(now) } },
       { $set: { status: "sent" }, $inc: { attempts: 1 } },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
     if (!row) return;
     const subscription = await PushSubscriptionModel.findOne({ userId: row.userId, deviceId: row.deviceId }).lean();

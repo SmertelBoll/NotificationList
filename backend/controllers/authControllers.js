@@ -156,7 +156,7 @@ export const refresh = async (req, res) => {
     const rotated = await SessionModel.findOneAndUpdate(
       { _id: session._id, refreshTokenHash: session.refreshTokenHash, revokedAt: null },
       { $set: update },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (rotated) return res.json(authPayload(user, rotated, nextToken));
   }
