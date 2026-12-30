@@ -7,6 +7,9 @@ const SessionSchema = new mongoose.Schema(
     refreshTokenHash: { type: String, required: true },
     // The token replaced by the last rotation. Seeing it again means it was stolen: the session is revoked.
     prevRefreshTokenHash: { type: String, default: null },
+    // The request that did the last rotation. The same one again is a client that never got the answer (the page was
+    // closed or reloaded meanwhile), not a thief.
+    rotationRequestHash: { type: String, default: null },
     deviceId: { type: String, default: "" },
     deviceName: { type: String, default: "" },
     // Set by the user in the sessions list; null shows the device's own name again.

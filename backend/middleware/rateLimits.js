@@ -12,3 +12,4 @@ const base = {
 // Login and registration, per IP. The per-account lockout lives in the login controller.
 export const authLimiter = rateLimit({ ...base, limit: 20 });
 export const refreshLimiter = rateLimit({ ...base, limit: 120 });
+export const pushTestLimiter = rateLimit({ ...base, limit: 20 });

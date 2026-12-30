@@ -16,6 +16,7 @@ import { cancelAllReminders } from "@/notifications/notifications";
 import { readJson, writeJson } from "@/storage/json";
 import { storage } from "@/storage/storage";
 import { getDeviceInfo } from "./device";
+import { askToKeepStorage, onAccountChangedElsewhere } from "./browserSession";
 
 type Status = "loading" | "signedOut" | "signedIn";
 
@@ -156,6 +157,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setSessionEndedHandler(null);
   }, [applyUser, fromServer, flush]);
 
+  // The browser only: signed out, or in as somebody else, in another tab.
+  const userId = user?.id;
+  useEffect(() => onAccountChangedElsewhere(USER_KEY, userId), [userId]);
+
   const authenticate = useCallback(
     async (path: string, email: string, password: string) => {
       const payload = await api.post<AuthPayload>(
@@ -169,6 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       applyUser(payload.user);
       setEndedReason(null);
       setStatus("signedIn");
+      askToKeepStorage();
     },
     [applyUser]
   );

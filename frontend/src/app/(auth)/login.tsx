@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Keyboard, Pressable, View } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,6 +14,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
+import { DIALOG_WIDTH } from "@/utils/useWide";
 import { LogoText } from "@/components/Logo";
 import { TextField, type TextInputHandle } from "@/components/TextField";
 
@@ -129,7 +130,7 @@ export default function LoginScreen() {
           </AppText>
         </View>
 
-        <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md }}>
+        <View style={{ width: "100%", maxWidth: DIALOG_WIDTH, alignSelf: "center", backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md }}>
           <AppText variant="title">{t(mode === "signIn" ? "auth.signIn" : "auth.signUp")}</AppText>
 
           {notice && (

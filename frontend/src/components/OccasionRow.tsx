@@ -1,6 +1,6 @@
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { initialOf, isMilestone, type Occasion } from "@/data/birthdays";
 import { personColor, useSettings } from "@/data/look";
 import type { Group } from "@/data/types";

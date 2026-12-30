@@ -1,4 +1,7 @@
 import { secureStorage } from "@/storage/storage";
+import { exclusive } from "@/utils/exclusive";
+import * as Crypto from "expo-crypto";
+import { readJson, writeJson } from "@/storage/json";
 import type { AuthPayload } from "./types";
 
 const ORIGIN = (process.env.EXPO_PUBLIC_API_URL || "http://localhost:4447").replace(/\/$/, "");
@@ -50,7 +53,7 @@ const serverAwake = () => {
 export const isNetworkError = (error: unknown) => error instanceof ApiError && error.status === 0;
 export const isOffline = (error: unknown) => isNetworkError(error) && (error as ApiError).code === "common.noInternet";
 
-// The access token lives in memory only; the refresh token in the secure store (spec 3.2).
+// The access token lives in memory only; the refresh token in the secure store (spec 3.2; in the browser, storage.web.ts).
 let accessToken: string | null = null;
 let refreshInFlight: Promise<AuthPayload> | null = null;
 let onSessionEnded: ((code: string) => void) | null = null;
@@ -119,26 +122,44 @@ const send = async <T,>(method: Method, path: string, body: unknown, { token, ti
   return data as T;
 };
 
-// Rotation means a refresh token works once: parallel refreshes would look like token theft to the server and end
-// the session, so every caller shares one in-flight refresh.
-export const refreshSession = (): Promise<AuthPayload> => {
-  refreshInFlight ??= (async () => {
-    const refreshToken = await getRefreshToken();
-    if (!refreshToken) throw new ApiError(401, "session.invalid");
-    try {
-      // Never repeated, and waits out a waking server: a refresh the server carried out but whose answer the app gave
-      // up on would leave the app with the retired token, and presenting that one ends the session.
-      const payload = await send<AuthPayload>("POST", "/auth/refresh", { refreshToken }, { timeoutMs: REFRESH_TIMEOUT_MS });
-      await saveTokens(payload);
-      return payload;
-    } catch (error) {
-      if (error instanceof ApiError && SESSION_GONE.has(error.code)) {
-        await clearTokens();
-        onSessionEnded?.(error.code);
-      }
-      throw error;
+// The id that goes with a refresh, kept until the token changes: when the answer is lost (the page was closed, the
+// connection broke), the same token is sent again with the same id, and the server sees a repeat, not a stolen token.
+const REFRESH_REQUEST_KEY = "auth.refreshRequest";
+const requestIdFor = async (refreshToken: string) => {
+  const token = refreshToken.slice(-12);
+  const saved = await readJson<{ token: string; id: string }>(REFRESH_REQUEST_KEY);
+  if (saved?.token === token) return saved.id;
+  const id = Crypto.randomUUID();
+  await writeJson(REFRESH_REQUEST_KEY, { token, id });
+  return id;
+};
+
+const OTHER_TAB_WAIT_MS = 20_000;
+
+const refreshOnce = async (): Promise<AuthPayload> => {
+  const refreshToken = await getRefreshToken();
+  if (!refreshToken) throw new ApiError(401, "session.invalid");
+  try {
+    const requestId = await requestIdFor(refreshToken);
+    const payload = await send<AuthPayload>("POST", "/auth/refresh", { refreshToken, requestId }, { timeoutMs: REFRESH_TIMEOUT_MS });
+    await saveTokens(payload);
+    return payload;
+  } catch (error) {
+    if (error instanceof ApiError && SESSION_GONE.has(error.code)) {
+      const current = await getRefreshToken();
+      // Another tab has a newer token by now.
+      if (current && current !== refreshToken) return refreshOnce();
+      await clearTokens();
+      onSessionEnded?.(error.code);
     }
-  })().finally(() => {
+    throw error;
+  }
+};
+
+// Rotation means a refresh token works once, so refreshes go one after another: all callers share the one in flight,
+// and in the browser the site's tabs take turns.
+export const refreshSession = (): Promise<AuthPayload> => {
+  refreshInFlight ??= exclusive("refresh", OTHER_TAB_WAIT_MS, refreshOnce).finally(() => {
     refreshInFlight = null;
   });
   return refreshInFlight;

@@ -1,4 +1,4 @@
-import type { MaterialCommunityIcons } from "@expo/vector-icons";
+import type MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import type { CustomIconName } from "@/components/AppIcon";
 
 // The allowed icons and colors live in one place.

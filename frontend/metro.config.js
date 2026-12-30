@@ -1,21 +1,8 @@
-// expo-sqlite in the browser (development preview only): Metro must serve its .wasm file, and the page needs
-// cross-origin isolation for SharedArrayBuffer. Phones don't need any of this.
 const { getDefaultConfig } = require("expo/metro-config");
 
-const config = getDefaultConfig(__dirname);
-
-if (!config.resolver.assetExts.includes("wasm")) {
-  config.resolver.assetExts.push("wasm");
+// Without the address the site would look for the server on the visitor's own computer: better no deploy at all.
+if (process.env.NETLIFY && !/^https:\/\/[^/]+\/?$/.test(process.env.EXPO_PUBLIC_API_URL ?? "")) {
+  throw new Error("Set EXPO_PUBLIC_API_URL in Netlify (Project configuration -> Environment variables), e.g. https://my-api.onrender.com");
 }
 
-const enhanceMiddleware = config.server.enhanceMiddleware;
-config.server.enhanceMiddleware = (middleware, metroServer) => {
-  const enhanced = enhanceMiddleware ? enhanceMiddleware(middleware, metroServer) : middleware;
-  return (req, res, next) => {
-    res.setHeader("Cross-Origin-Embedder-Policy", "credentialless");
-    res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-    return enhanced(req, res, next);
-  };
-};
-
-module.exports = config;
+module.exports = getDefaultConfig(__dirname);

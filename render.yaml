@@ -26,6 +26,18 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
+      # The address of the site on Netlify, e.g. https://my-site.netlify.app (several: comma-separated). Without it browsers
+      # are not let in.
+      - key: CORS_ORIGINS
+        sync: false
+      # Notifications to browsers. The pair is made once with: npx web-push generate-vapid-keys
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      # Optional (may be left empty): contact for the push services; by default the site's address.
+      - key: VAPID_SUBJECT
+        sync: false
       # Optional (may be left empty): the city in the sessions list.
       - key: IPINFO_TOKEN
         sync: false

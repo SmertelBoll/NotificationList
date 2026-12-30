@@ -27,6 +27,8 @@ export const loginSchema = z.object({
 
 export const refreshSchema = z.object({
   refreshToken: z.string().min(10).max(300),
+  // Made by the client and kept until the answer arrives: tells a repeated request from a stolen token.
+  requestId: z.string().min(16).max(64).optional(),
 });
 
 export const changePasswordSchema = z.object({

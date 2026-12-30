@@ -1,11 +1,13 @@
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { DrawerContentScrollView, type DrawerContentComponentProps } from "expo-router/drawer";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { router, usePathname } from "expo-router";
+import { DrawerContentScrollView, useDrawerStatus, type DrawerContentComponentProps } from "expo-router/drawer";
 import { useAuth } from "@/auth/AuthProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { useSystemBack } from "@/utils/useSystemBack";
 import { AppText } from "./AppText";
 import { Avatar } from "./Avatar";
 import { SyncIndicator } from "./SyncIndicator";
@@ -20,17 +22,38 @@ const ITEMS: { route: string; label: string; icon: Icon }[] = [
   { route: "profile", label: "nav.profile", icon: "account-circle-outline" },
 ];
 
-export function DrawerContent({ state, navigation }: DrawerContentComponentProps) {
-  const { colors } = useTheme();
-  const { t } = useI18n();
-  const { user } = useAuth();
-  const insets = useSafeAreaInsets();
-  const current = state.routes[state.index]?.name;
+const SIDEBAR_WIDTH = 280;
 
+// Slides out over the screen on a phone.
+export function DrawerContent({ state, navigation }: DrawerContentComponentProps) {
+  useSystemBack(useDrawerStatus() === "open", navigation.closeDrawer);
   const go = (route: string) => {
     navigation.navigate(route);
     navigation.closeDrawer();
   };
+  return <SideMenu current={state.routes[state.index]?.name} go={go} />;
+}
+
+const PATHS = { index: "/", calendar: "/calendar", groups: "/groups", archive: "/archive", profile: "/profile" } as const;
+
+// Always there on a computer, next to every screen.
+export function Sidebar() {
+  const { colors } = useTheme();
+  const path = usePathname();
+  const current = Object.entries(PATHS).find(([, href]) => href === path)?.[0];
+  return (
+    <View style={{ width: SIDEBAR_WIDTH, borderRightWidth: 1, borderRightColor: colors.selected }}>
+      {/* Closes a form that may be open on top; it asks about unsaved changes itself. */}
+      <SideMenu current={current} go={(route) => router.dismissTo(PATHS[route as keyof typeof PATHS])} />
+    </View>
+  );
+}
+
+function SideMenu({ current, go }: { current: string | undefined; go: (route: string) => void }) {
+  const { colors } = useTheme();
+  const { t } = useI18n();
+  const { user } = useAuth();
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.surface }}>

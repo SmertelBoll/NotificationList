@@ -5,13 +5,24 @@ dotenv.config({ quiet: true });
 const list = (value) =>
   (value || "")
     .split(",")
-    .map((item) => item.trim())
+    // A browser's Origin has no slash at the end; an address copied from the address bar does.
+    .map((item) => item.trim().replace(/\/$/, ""))
     .filter(Boolean);
 
 // Local development only: some Windows setups (a local DNS proxy at 127.0.0.1) answer normal lookups but not the SRV
 // query a mongodb+srv:// address needs, and the connection fails with "querySrv ECONNREFUSED".
 const dnsServers = list(process.env.DNS_SERVERS);
 if (dnsServers.length) dns.setServers(dnsServers);
+
+const corsOrigins = list(process.env.CORS_ORIGINS);
+
+// Web Push. The contact address push services want is the site itself (or VAPID_SUBJECT): no personal email needed.
+const vapid = (() => {
+  const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey } = process.env;
+  if (!publicKey || !privateKey) return null;
+  const site = corsOrigins.find((origin) => origin.startsWith("https://"));
+  return { publicKey, privateKey, subject: process.env.VAPID_SUBJECT || site || "mailto:admin@example.com" };
+})();
 
 export const config = {
   env: process.env.NODE_ENV || "development",
@@ -24,7 +35,9 @@ export const config = {
   refreshIdleDays: Number(process.env.REFRESH_IDLE_DAYS) || 180,
   // Empty or unset means any domain (spec 3.1 / Q1); e.g. "gmail.com" restricts registration to that domain.
   allowedEmailDomains: list(process.env.ALLOWED_EMAIL_DOMAINS).map((d) => d.toLowerCase()),
-  corsOrigins: list(process.env.CORS_ORIGINS),
+  corsOrigins,
+  // null: notifications to browsers are off.
+  vapid,
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   // Optional: without a token the sessions list has no city/country.
   ipinfoToken: process.env.IPINFO_TOKEN || "",

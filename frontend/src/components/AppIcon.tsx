@@ -1,4 +1,4 @@
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import Svg, { Circle, Ellipse, Path, Rect } from "react-native-svg";
 
 // Icons the Material set doesn't have, drawn on its 24-unit grid. `background` is the color under the icon: spots and

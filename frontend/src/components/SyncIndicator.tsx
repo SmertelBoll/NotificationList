@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useSyncState } from "@/data/hooks";
 import { requestSync } from "@/data/sync";
 import { useI18n } from "@/i18n/I18nProvider";

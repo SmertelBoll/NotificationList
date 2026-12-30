@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <!-- viewport-fit: up to the edges of the screen, the app keeps clear of the notch itself. interactive-widget: the
+         keyboard makes the page shorter, so the button at the bottom stays above it, as in the Android app. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Birthdays and events with reminders" />
+    <meta name="robots" content="noindex" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#FAF8FF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="NotificationList" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- Dates, names and numbers are not phone numbers. -->
+    <meta name="format-detection" content="telephone=no" />
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #e6e4da;
+        /* No page reload on a pull down: the lists have their own. */
+        overscroll-behavior: none;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      #start {
+        margin: auto;
+        width: 96px;
+        height: 96px;
+        border-radius: 21px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background: #363636;
+        }
+      }
+      /* Keyboard: where the focus is. The mouse and touch show nothing extra. */
+      :focus-visible {
+        outline: 2px solid #3085d6;
+        outline-offset: 2px;
+      }
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: none;
+      }
+      @media (hover: hover) {
+        [role="button"]:not([aria-disabled="true"]):hover,
+        [role="switch"]:hover,
+        [role="checkbox"]:hover,
+        [role="radio"]:hover,
+        [role="tab"]:hover {
+          filter: brightness(0.93);
+        }
+        html[data-theme="dark"] [role="button"]:not([aria-disabled="true"]):hover,
+        html[data-theme="dark"] [role="switch"]:hover,
+        html[data-theme="dark"] [role="radio"]:hover,
+        html[data-theme="dark"] [role="tab"]:hover {
+          filter: brightness(1.15);
+        }
+        * {
+          scrollbar-width: thin;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"><img id="start" src="/icons/icon-192.png" alt="" /></div>
+  </body>
+</html>

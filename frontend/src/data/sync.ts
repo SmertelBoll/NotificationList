@@ -11,6 +11,7 @@ import {
   wipeLocal,
   type RemoteChange,
 } from "./store";
+import { exclusive } from "@/utils/exclusive";
 import type { Collection } from "./types";
 
 // Spec 4.1: the outbox goes up in batches, then everything changed on the server since our cursor comes down.
@@ -18,6 +19,7 @@ import type { Collection } from "./types";
 
 const BATCH = 500;
 const LOCAL_EDIT_DELAY_MS = 1500;
+const OTHER_TAB_WAIT_MS = 30_000;
 
 export type SyncStatus = "idle" | "syncing" | "offline" | "error";
 
@@ -155,7 +157,8 @@ export const requestSync = () => {
   running = (async () => {
     do {
       again = false;
-      await runOnce();
+      // Two tabs would send the same changes twice (harmless) and ask the server for the same news.
+      await exclusive("sync", OTHER_TAB_WAIT_MS, runOnce);
     } while (again && state.status === "idle");
   })().finally(() => {
     running = null;
@@ -163,10 +166,13 @@ export const requestSync = () => {
   return running;
 };
 
+// Another tab sent the queue or added to it.
+export const recountPending = () => countOutbox().then((pending) => setState({ pending }));
+
 let editTimer: ReturnType<typeof setTimeout> | null = null;
 
 const afterLocalEdit = () => {
-  countOutbox().then((pending) => setState({ pending }));
+  recountPending();
   if (editTimer) clearTimeout(editTimer);
   editTimer = setTimeout(() => {
     editTimer = null;

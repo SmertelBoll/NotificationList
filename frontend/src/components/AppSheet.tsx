@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { WINDOW_WIDTH } from "@/utils/useWide";
+import { AppModal } from "./AppModal";
 import { AppText } from "./AppText";
 
 // Panel sliding up from the bottom (spec 2.6), e.g. the balance details on Accounts. Tap outside to close.
@@ -20,11 +22,14 @@ export function AppSheet({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <AppModal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: "flex-end" }}>
         <Pressable
           onPress={() => {}}
           style={{
+            width: "100%",
+            maxWidth: WINDOW_WIDTH,
+            alignSelf: "center",
             backgroundColor: colors.surface,
             borderTopLeftRadius: radius.lg,
             borderTopRightRadius: radius.lg,
@@ -38,6 +43,6 @@ export function AppSheet({
           {children}
         </Pressable>
       </Pressable>
-    </Modal>
+    </AppModal>
   );
 }

@@ -87,6 +87,25 @@ describe("refresh tokens", () => {
     assert.equal(after.body.code, "session.revoked");
   });
 
+  // The page was closed or reloaded before the answer came: the browser still has the old token.
+  it("the same request again is a retry, not a stolen token", async () => {
+    const { refreshToken } = await login(app, "anna@gmail.com", "Browser");
+    const requestId = "request-id-0123456789";
+    const lost = await http.post("/auth/refresh", { refreshToken, requestId });
+    const again = await http.post("/auth/refresh", { refreshToken, requestId });
+    assert.equal(again.status, 200);
+    assert.equal((await http.post("/auth/refresh", { refreshToken: lost.body.refreshToken, requestId: "request-id-lost-answer" })).status, 401);
+    const next = await http.post("/auth/refresh", { refreshToken: again.body.refreshToken, requestId: "request-id-9876543210" });
+    assert.equal(next.status, 200);
+
+    // Two at once, as from two tabs.
+    const both = await Promise.all([1, 2].map(() => http.post("/auth/refresh", { refreshToken: next.body.refreshToken, requestId })));
+    assert.deepEqual(both.map((res) => res.status), [200, 200]);
+
+    const thief = await http.post("/auth/refresh", { refreshToken: next.body.refreshToken, requestId: "request-id-of-a-thief" });
+    assert.equal(thief.body.code, "session.revoked");
+  });
+
   it("logout revokes the session", async () => {
     const session = await login(app, "anna@gmail.com", "Tablet");
     const res = await http.post("/auth/logout", { refreshToken: session.refreshToken });

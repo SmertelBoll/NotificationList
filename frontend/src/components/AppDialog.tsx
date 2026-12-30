@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { DIALOG_WIDTH } from "@/utils/useWide";
+import { AppModal } from "./AppModal";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
 import { TextField } from "./TextField";
@@ -49,6 +51,9 @@ type DialogApi = {
   choose: (options: ChooseOptions) => Promise<string | null>;
   prompt: (options: PromptOptions) => Promise<string | null>;
 };
+
+// The whole width of a phone, but not of a computer.
+const DIALOG = { width: "100%", maxWidth: DIALOG_WIDTH, alignSelf: "center" } as const;
 
 const DialogContext = createContext<DialogApi | null>(null);
 
@@ -109,7 +114,7 @@ function DialogView({ dialog, onClose }: { dialog: ConfirmOptions; onClose: (con
   const autoConfirm = dialog.countdown?.autoConfirm;
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={() => onClose(false)} statusBarTranslucent>
+    <AppModal transparent animationType="fade" onRequestClose={() => onClose(false)}>
       <Pressable
         onPress={() => onClose(false)}
         style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: "center", padding: spacing.lg }}
@@ -117,7 +122,7 @@ function DialogView({ dialog, onClose }: { dialog: ConfirmOptions; onClose: (con
         <Pressable
           onPress={() => {}}
           accessibilityRole="alert"
-          style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md }}
+          style={{ ...DIALOG, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md }}
         >
           <AppText variant="heading">{dialog.title}</AppText>
           {dialog.message ? <AppText secondary>{dialog.message}</AppText> : null}
@@ -139,7 +144,7 @@ function DialogView({ dialog, onClose }: { dialog: ConfirmOptions; onClose: (con
           </View>
         </Pressable>
       </Pressable>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -147,7 +152,7 @@ function ChoiceView({ dialog, onClose }: { dialog: ChooseOptions; onClose: (valu
   const { colors } = useTheme();
   const { t } = useI18n();
   return (
-    <Modal transparent animationType="fade" onRequestClose={() => onClose(null)} statusBarTranslucent>
+    <AppModal transparent animationType="fade" onRequestClose={() => onClose(null)}>
       <Pressable
         onPress={() => onClose(null)}
         style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: "center", padding: spacing.lg }}
@@ -155,7 +160,7 @@ function ChoiceView({ dialog, onClose }: { dialog: ChooseOptions; onClose: (valu
         <Pressable
           onPress={() => {}}
           accessibilityRole="alert"
-          style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, maxHeight: "100%" }}
+          style={{ ...DIALOG, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, maxHeight: "100%" }}
         >
           <AppText variant="heading">{dialog.title}</AppText>
           {dialog.message ? <AppText secondary>{dialog.message}</AppText> : null}
@@ -173,7 +178,7 @@ function ChoiceView({ dialog, onClose }: { dialog: ChooseOptions; onClose: (valu
           <Button variant="text" title={dialog.cancelText ?? t("common.cancel")} onPress={() => onClose(null)} />
         </Pressable>
       </Pressable>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -191,11 +196,11 @@ function PromptView({ dialog, onClose }: { dialog: PromptOptions; onClose: (valu
   };
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={() => onClose(null)} statusBarTranslucent>
+    <AppModal transparent animationType="fade" onRequestClose={() => onClose(null)}>
       {/* The dialog moves up with the keyboard, so the field is never under it. */}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <Pressable onPress={() => onClose(null)} style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: "center", padding: spacing.lg }}>
-        <Pressable onPress={() => {}} style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md }}>
+        <Pressable onPress={() => {}} style={{ ...DIALOG, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md }}>
           <AppText variant="heading">{dialog.title}</AppText>
           <TextField
             label={dialog.label}
@@ -218,7 +223,7 @@ function PromptView({ dialog, onClose }: { dialog: PromptOptions; onClose: (valu
         </Pressable>
       </Pressable>
       </KeyboardAvoidingView>
-    </Modal>
+    </AppModal>
   );
 }
 

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { AppState, Linking, Platform, View } from "react-native";
+import { useMemo, useState, type ReactNode } from "react";
+import { View } from "react-native";
 import { router } from "expo-router";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { ApiError } from "@/api/client";
@@ -7,7 +7,6 @@ import type { UserPatch, UserSettings } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { LANGUAGE_OPTIONS } from "@/i18n/languages";
-import { notificationsAllowed, requestNotificationPermission, sendTestNotification } from "@/notifications/notifications";
 import { DEFAULT_SETTINGS, useSettings } from "@/data/look";
 import { AVATAR_ICON_SECTIONS } from "@/constants/appearance";
 import { useTheme, type ThemeMode } from "@/theme/ThemeProvider";
@@ -30,6 +29,7 @@ import { SelectField } from "@/components/SelectField";
 import { ToggleRow } from "@/components/ToggleRow";
 import { ReminderField } from "@/components/form/ReminderField";
 import { DataSection } from "@/components/settings/DataSection";
+import { DeviceNotifications } from "@/components/settings/DeviceNotifications";
 import { ChoiceField } from "@/components/settings/PickerFields";
 import { SettingsCard, SettingsLink } from "@/components/settings/SettingsCard";
 import { useToast } from "@/components/Toast";
@@ -50,23 +50,6 @@ function Labeled({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-// Whether the phone lets the app notify; looked at again when the user comes back from the system settings.
-const useNotificationsBlocked = () => {
-  const [blocked, setBlocked] = useState(false);
-  useEffect(() => {
-    if (Platform.OS === "web") return;
-    const check = () => {
-      notificationsAllowed().then((allowed) => setBlocked(!allowed)).catch(() => {});
-    };
-    check();
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") check();
-    });
-    return () => subscription.remove();
-  }, []);
-  return { blocked, setBlocked };
-};
-
 // Who the user is (icon, name; the email can't be changed) and every setting of the app. Settings save at once and
 // wait for the connection when offline; the name and icon save with the button.
 function ProfileScreen() {
@@ -77,7 +60,6 @@ function ProfileScreen() {
   const { user, signOut, deleteAccount, updateMe } = useAuth();
   const bottomSpace = useBottomSpace();
   const settings = useSettings();
-  const { blocked, setBlocked } = useNotificationsBlocked();
   const [editing, setEditing] = useState(false);
   const [time, setTime] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -103,11 +85,6 @@ function ProfileScreen() {
   const changeTime = (text: string) => {
     setTime(text);
     if (isValidTime(text)) setSetting("reminderTime", text);
-  };
-
-  const allow = async () => {
-    if (await requestNotificationPermission()) setBlocked(false);
-    else Linking.openSettings();
   };
 
   const resetAll = async () => {
@@ -198,21 +175,13 @@ function ProfileScreen() {
           <ToggleRow label={t("settings.notifications")} value={settings.notifications} onChange={(value) => setSetting("notifications", value)} />
           {settings.notifications && (
             <>
-              {blocked && (
-                <View style={{ gap: spacing.sm }}>
-                  <AppText color={colors.danger}>{t("reminders.off")}</AppText>
-                  <Button title={t("reminders.allow")} icon="bell-ring-outline" onPress={allow} />
-                </View>
-              )}
+              <DeviceNotifications />
               <TimeField label={t("settings.reminderTime")} value={time ?? settings.reminderTime} onChange={changeTime} onBlur={() => setTime(null)} />
               <ReminderField label={t("settings.birthdayReminder")} kind="birthday" value={settings.birthdayReminder} onChange={(plan) => plan && setSetting("birthdayReminder", plan)} />
               <ReminderField label={t("settings.eventReminder")} kind="event" value={settings.eventReminder} onChange={(plan) => plan && setSetting("eventReminder", plan)} />
               <AppText variant="caption" secondary>
                 {t("settings.remindersHint")}
               </AppText>
-              {Platform.OS !== "web" && !blocked && (
-                <Button title={t("settings.test")} icon="bell-ring-outline" variant="secondary" onPress={() => sendTestNotification("NotificationList", t("settings.testBody"))} />
-              )}
             </>
           )}
         </SettingsCard>

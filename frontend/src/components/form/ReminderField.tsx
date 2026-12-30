@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useSettings } from "@/data/look";
 import { CUSTOM_DAYS, CUSTOM_PRESET, PRESETS, planOf } from "@/data/reminders";
 import type { ReminderPlan } from "@/data/types";

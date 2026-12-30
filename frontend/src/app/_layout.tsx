@@ -5,14 +5,18 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
-import { Rubik_400Regular, Rubik_500Medium, Rubik_600SemiBold } from "@expo-google-fonts/rubik";
-import { Bungee_400Regular } from "@expo-google-fonts/bungee";
+// One by one: the packages' index files would put every weight they have into the website.
+import { Rubik_400Regular } from "@expo-google-fonts/rubik/400Regular";
+import { Rubik_500Medium } from "@expo-google-fonts/rubik/500Medium";
+import { Rubik_600SemiBold } from "@expo-google-fonts/rubik/600SemiBold";
+import { Bungee_400Regular } from "@expo-google-fonts/bungee/400Regular";
 import { wakeServer } from "@/api/client";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { deviceLanguage } from "@/i18n/languages";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 import { DialogProvider } from "@/components/AppDialog";
+import { SiteUpdates } from "@/pwa/SiteUpdates";
 import { ToastProvider } from "@/components/Toast";
 
 SplashScreen.preventAutoHideAsync();
@@ -50,7 +54,10 @@ function UserScopedProviders({ ready, children }: { ready: boolean; children: Re
     <ThemeProvider mode={user?.theme ?? "system"}>
       <I18nProvider lang={user?.language ?? deviceLanguage()}>
         <DialogProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            <SiteUpdates />
+            {children}
+          </ToastProvider>
         </DialogProvider>
       </I18nProvider>
     </ThemeProvider>

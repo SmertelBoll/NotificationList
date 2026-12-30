@@ -14,8 +14,9 @@ app.set("trust proxy", 1);
 app.disable("x-powered-by");
 
 app.use(helmet());
-// The mobile app sends no Origin header, so CORS only matters for browsers; allow the listed origins only.
-app.use(cors({ origin: config.corsOrigins.length ? config.corsOrigins : false }));
+// The site is on another address (Netlify): only the origins listed in CORS_ORIGINS may call from a browser. The Android
+// app sends no Origin header.
+app.use(cors({ origin: config.corsOrigins.length ? config.corsOrigins : false, maxAge: 7200 }));
 app.use(compression());
 
 // A sync batch can be large; every other body is small. The first parser to run wins.

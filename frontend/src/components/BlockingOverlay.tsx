@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
-import { ActivityIndicator, Modal, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { AppModal } from "./AppModal";
 import { AppText } from "./AppText";
 
 // A full-screen "please wait" over the whole app, for work that replaces all data (restore a backup, delete all
@@ -33,7 +34,7 @@ export function BlockingOverlay() {
   const text = useSyncExternalStore(subscribe, () => message);
   if (!text) return null;
   return (
-    <Modal transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => {}}>
+    <AppModal transparent animationType="fade" navigationBarTranslucent onRequestClose={() => {}}>
       <View style={{ flex: 1, backgroundColor: colors.scrim, alignItems: "center", justifyContent: "center", padding: spacing.lg }}>
         <View
           accessibilityRole="progressbar"
@@ -46,6 +47,6 @@ export function BlockingOverlay() {
           </AppText>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }

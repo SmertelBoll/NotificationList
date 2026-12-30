@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { useWide, WINDOW_WIDTH } from "@/utils/useWide";
+import { AppModal } from "./AppModal";
 import { AppText } from "./AppText";
 import { Deferred, Skeleton } from "./Skeleton";
 
 // A full-screen picker window (lists, icons, colors, calendar) with the same header shape as ScreenHeader.
-// It opens at once; what's inside is drawn right after (long lists, all icons), grey outlines until then.
+// On a computer it is a window in the middle. It opens at once; what's inside is drawn right after (long lists, all icons), grey outlines until then.
 export function FullScreenModal({
   visible,
   title,
@@ -24,10 +26,19 @@ export function FullScreenModal({
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+  const wide = useWide();
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <AppModal visible={visible} animationType={wide ? "fade" : "slide"} transparent={wide} onRequestClose={onClose}>
+      <View style={wide ? { flex: 1, padding: spacing.lg, alignItems: "center", justifyContent: "center" } : { flex: 1 }}>
+      {wide && <Pressable onPress={onClose} tabIndex={-1} accessibilityLabel={t("common.close")} style={{ position: "absolute", inset: 0, backgroundColor: colors.scrim }} />}
+      <View
+        style={
+          wide
+            ? { width: "100%", maxWidth: WINDOW_WIDTH, height: "100%", maxHeight: 720, borderRadius: radius.lg, overflow: "hidden", backgroundColor: colors.background }
+            : { flex: 1, backgroundColor: colors.background }
+        }
+      >
         <View
           style={{
             flexDirection: "row",
@@ -59,6 +70,7 @@ export function FullScreenModal({
           <Deferred fallback={<Skeleton shape="list" />}>{children}</Deferred>
         </View>
       </View>
-    </Modal>
+      </View>
+    </AppModal>
   );
 }

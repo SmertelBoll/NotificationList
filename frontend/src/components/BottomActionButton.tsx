@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, spacing } from "@/theme/tokens";
+import { useSaveKeys } from "@/utils/useSaveKeys";
 import { Button } from "./Button";
 
 type Props = React.ComponentProps<typeof Button>;
@@ -9,6 +10,7 @@ type Props = React.ComponentProps<typeof Button>;
 // paddingBottom: useBottomSpace() so the last item stays reachable.
 export function BottomActionButton(props: Props) {
   const insets = useSafeAreaInsets();
+  useSaveKeys(props.onPress);
   return (
     <View
       pointerEvents="box-none"

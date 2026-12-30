@@ -51,6 +51,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "apk": "node scripts/build-apk.js",
+    "push:texts": "node scripts/push-texts.mjs --write",
     "test": "node --experimental-strip-types --no-warnings --test scripts/*.test.mts"
   },
   "private": true

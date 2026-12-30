@@ -1,13 +1,15 @@
 import express from "express";
 import { checkAuth } from "./middleware/checkAuth.js";
 import { validate } from "./middleware/validate.js";
-import { authLimiter, refreshLimiter } from "./middleware/rateLimits.js";
+import { authLimiter, pushTestLimiter, refreshLimiter } from "./middleware/rateLimits.js";
 import { changePasswordSchema, loginSchema, refreshSchema, registerSchema } from "./validations/auth.js";
 import { renameSessionSchema, updateMeSchema } from "./validations/me.js";
 import { pullSchema, pushSchema } from "./validations/entities.js";
 import { login, logout, refresh, register } from "./controllers/authControllers.js";
 import { getSessions, renameSession, revokeOtherSessions, revokeSession } from "./controllers/sessionControllers.js";
 import { changePassword, deleteAllData, deleteMe, getMe, restoreData, updateMe } from "./controllers/meControllers.js";
+import { deleteSubscription, getPushKey, saveSubscription, sendTest } from "./controllers/pushControllers.js";
+import { subscribeSchema, testPushSchema } from "./validations/push.js";
 import { deleteEntity, getEntity, listEntities, pull, push, putEntity } from "./controllers/syncControllers.js";
 
 // Everything is mounted under /api/v1. All routes except auth need an access token.
@@ -35,6 +37,11 @@ router.get("/sync/pull", validate(pullSchema, "query"), pull);
 
 router.delete("/data/all", deleteAllData);
 router.post("/data/restore", restoreData);
+
+router.get("/push/key", getPushKey);
+router.put("/push/subscription", validate(subscribeSchema), saveSubscription);
+router.delete("/push/subscription/:deviceId", deleteSubscription);
+router.post("/push/test", pushTestLimiter, validate(testPushSchema), sendTest);
 
 // groups, people, events. Last: ":collection" matches anything.
 router.get("/:collection", listEntities);

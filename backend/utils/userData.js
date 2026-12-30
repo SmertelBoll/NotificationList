@@ -1,6 +1,7 @@
 import UserModel from "../models/user.js";
 import SessionModel from "../models/session.js";
 import { SecurityEventModel } from "../models/misc.js";
+import { PushLogModel, PushSubscriptionModel } from "../models/push.js";
 import { SYNCED_MODELS } from "./syncEngine.js";
 import { withUserLock } from "./userLock.js";
 
@@ -18,6 +19,8 @@ export const deleteUserData = (userId, { keepAccount }) =>
     await Promise.all([
       SessionModel.deleteMany({ userId }),
       SecurityEventModel.deleteMany({ userId }),
+      PushSubscriptionModel.deleteMany({ userId }),
+      PushLogModel.deleteMany({ userId }),
       UserModel.deleteOne({ _id: userId }),
     ]);
   });

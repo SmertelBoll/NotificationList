@@ -2,12 +2,17 @@
 import mongoose from "mongoose";
 import request from "supertest";
 import { MongoMemoryServer } from "mongodb-memory-server";
+import * as webpush from "web-push";
 
 process.env.NODE_ENV = "test";
 process.env.JWT_ACCESS_SECRET = "test-access-secret";
 process.env.JWT_REFRESH_SECRET = "test-refresh-secret";
 process.env.BCRYPT_ROUNDS = "4";
 process.env.ALLOWED_EMAIL_DOMAINS = "gmail.com";
+process.env.CORS_ORIGINS = "https://site.netlify.app/";
+const vapid = webpush.generateVAPIDKeys();
+process.env.VAPID_PUBLIC_KEY = vapid.publicKey;
+process.env.VAPID_PRIVATE_KEY = vapid.privateKey;
 
 let mongod;
 

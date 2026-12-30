@@ -4,8 +4,9 @@ import type { User } from "@/api/types";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { useTheme } from "@/theme/ThemeProvider";
-import { countOutbox, getMeta, loadAll, setMeta, wipeLocal } from "./store";
-import { requestSync, startSync, stopSync } from "./sync";
+import { onOnline } from "@/utils/online";
+import { countOutbox, getMeta, loadAll, onOutsideChange, setMeta, wipeLocal } from "./store";
+import { recountPending, requestSync, startSync, stopSync } from "./sync";
 
 const SYNC_EVERY_MS = 60 * 1000;
 
@@ -44,6 +45,15 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
     const foreground = AppState.addEventListener("change", (next) => {
       if (next === "active") requestSync();
     });
+    const stopOnline = onOnline(requestSync);
+    // A burst of changes in another tab leads to one reading.
+    let reading: ReturnType<typeof setTimeout> | null = null;
+    const stopListening = onOutsideChange(() => {
+      reading ??= setTimeout(() => {
+        reading = null;
+        Promise.all([loadAll(), recountPending()]).catch((error) => console.warn("reload:", error));
+      }, 150);
+    });
     const timer = setInterval(() => {
       if (AppState.currentState === "active") requestSync();
     }, SYNC_EVERY_MS);
@@ -51,7 +61,10 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
     return () => {
       cancelled = true;
       foreground.remove();
+      stopOnline();
       clearInterval(timer);
+      stopListening();
+      if (reading) clearTimeout(reading);
       stopSync();
     };
     // Only a different account rebinds; profile edits of the same user don't.

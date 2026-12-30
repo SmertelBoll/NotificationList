@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { COLOR_PAGES, HEX_COLOR, QUICK_COLORS, QUICK_COLOR_COUNT } from "@/constants/appearance";
 import { useCollection } from "@/data/hooks";
 import { useI18n } from "@/i18n/I18nProvider";

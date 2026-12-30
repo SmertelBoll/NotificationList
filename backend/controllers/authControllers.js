@@ -108,55 +108,59 @@ export const login = async (req, res) => {
 };
 
 // Rotation (spec 3.2): every refresh issues a new refresh token and retires the old one. Presenting the retired one
-// again means the token was copied, so the whole session ends. The client must not refresh in parallel.
+// again means the token was copied, so the whole session ends; unless it is the very request that retired it, repeated.
 export const refresh = async (req, res) => {
-  const { refreshToken } = req.valid;
+  const { refreshToken, requestId } = req.valid;
   const sessionId = sessionIdFromRefreshToken(refreshToken);
   if (!mongoose.isValidObjectId(sessionId)) throw new AppError(401, "session.invalid");
-
-  const session = await SessionModel.findById(sessionId);
-  if (!session) throw new AppError(401, "session.invalid");
-  if (session.revokedAt) throw new AppError(401, "session.revoked", { reason: session.revokeReason });
-
   const hash = hashRefreshToken(refreshToken);
-  if (!safeEqual(hash, session.refreshTokenHash)) {
-    if (session.prevRefreshTokenHash && safeEqual(hash, session.prevRefreshTokenHash)) {
-      await revokeSession(session._id, "reuse");
-      logSecurityEvent("refresh_reuse", { userId: session.userId, sessionId: session._id, req });
-      throw new AppError(401, "session.revoked", { reason: "reuse" });
+  const requestHash = requestId ? hashRefreshToken(requestId) : null;
+
+  // Of two simultaneous refreshes one rotates first; the other looks again and is then judged as a repeat.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const session = await SessionModel.findById(sessionId);
+    if (!session) throw new AppError(401, "session.invalid");
+    if (session.revokedAt) throw new AppError(401, "session.revoked", { reason: session.revokeReason });
+
+    if (!safeEqual(hash, session.refreshTokenHash)) {
+      if (!session.prevRefreshTokenHash || !safeEqual(hash, session.prevRefreshTokenHash)) throw new AppError(401, "session.invalid");
+      if (!requestHash || !safeEqual(requestHash, session.rotationRequestHash)) {
+        await revokeSession(session._id, "reuse");
+        logSecurityEvent("refresh_reuse", { userId: session.userId, sessionId: session._id, req });
+        throw new AppError(401, "session.revoked", { reason: "reuse" });
+      }
     }
-    throw new AppError(401, "session.invalid");
+
+    // Sliding window: the session ends only after refreshIdleDays without any refresh.
+    if (session.lastActiveAt < new Date(Date.now() - config.refreshIdleDays * DAY_MS)) {
+      await revokeSession(session._id, "expired");
+      throw new AppError(401, "session.expired");
+    }
+
+    const user = await UserModel.findById(session.userId);
+    if (!user) throw new AppError(401, "session.invalid");
+
+    const nextToken = generateRefreshToken(session._id);
+    const update = {
+      refreshTokenHash: hashRefreshToken(nextToken),
+      prevRefreshTokenHash: hash,
+      rotationRequestHash: requestHash,
+      lastActiveAt: new Date(),
+    };
+    if (req.ip !== session.ip) {
+      update.ip = req.ip;
+      update.location = await lookupLocation(req.ip);
+    }
+
+    // Conditional on the token that was current a moment ago.
+    const rotated = await SessionModel.findOneAndUpdate(
+      { _id: session._id, refreshTokenHash: session.refreshTokenHash, revokedAt: null },
+      { $set: update },
+      { new: true }
+    );
+    if (rotated) return res.json(authPayload(user, rotated, nextToken));
   }
-
-  // Sliding window: the session ends only after refreshIdleDays without any refresh.
-  if (session.lastActiveAt < new Date(Date.now() - config.refreshIdleDays * DAY_MS)) {
-    await revokeSession(session._id, "expired");
-    throw new AppError(401, "session.expired");
-  }
-
-  const user = await UserModel.findById(session.userId);
-  if (!user) throw new AppError(401, "session.invalid");
-
-  const nextToken = generateRefreshToken(session._id);
-  const update = {
-    refreshTokenHash: hashRefreshToken(nextToken),
-    prevRefreshTokenHash: hash,
-    lastActiveAt: new Date(),
-  };
-  if (req.ip !== session.ip) {
-    update.ip = req.ip;
-    update.location = await lookupLocation(req.ip);
-  }
-
-  // Conditional on the old hash: of two simultaneous refreshes with the same token only one rotates.
-  const rotated = await SessionModel.findOneAndUpdate(
-    { _id: session._id, refreshTokenHash: hash, revokedAt: null },
-    { $set: update },
-    { new: true }
-  );
-  if (!rotated) throw new AppError(401, "session.invalid");
-
-  res.json(authPayload(user, rotated, nextToken));
+  throw new AppError(401, "session.invalid");
 };
 
 // Takes the refresh token rather than the access token, so it works even when the access token has expired.

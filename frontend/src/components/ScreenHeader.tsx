@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { router, useNavigation } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { useWide } from "@/utils/useWide";
 import { AppText } from "./AppText";
 
 type Props = {
@@ -26,16 +27,20 @@ type Props = {
 const SIDE = 80;
 
 // One header for every screen (spec 2.9): rounded bottom corners, safe-area aware.
-export function ScreenHeader({ title, center, left = "menu", onBack, right, children }: Props) {
+export function ScreenHeader({ title, center, left: button = "menu", onBack, right, children }: Props) {
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  // The menu is always open there.
+  const left = useWide() && button === "menu" ? "none" : button;
 
   const onLeft = () => {
     if (left === "menu") navigation.dispatch({ type: "OPEN_DRAWER" });
     else if (onBack) onBack();
     else if (router.canGoBack()) router.back();
+    // Opened by its address or from a notification.
+    else router.replace("/");
   };
 
   return (

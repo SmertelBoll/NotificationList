@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import type { IconName } from "@/constants/appearance";
 import { useTheme } from "@/theme/ThemeProvider";
 
