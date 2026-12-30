@@ -10,13 +10,13 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { AppText } from "./AppText";
 
-// The three main screens; the rest (groups, archive) are in the side menu.
-const ITEMS: { href: "/" | "/calendar" | "/profile"; label: string; icon: IconName; activeIcon: IconName }[] = [
+// The three main screens; the rest (groups, archive, profile) are in the side menu.
+const ITEMS: { href: "/" | "/reminders" | "/calendar"; label: string; icon: IconName; activeIcon: IconName }[] = [
   { href: "/", label: "nav.birthdays", icon: "cake-variant-outline", activeIcon: "cake-variant" },
+  { href: "/reminders", label: "nav.reminders", icon: "bell-outline", activeIcon: "bell" },
   { href: "/calendar", label: "nav.calendar", icon: "calendar-month-outline", activeIcon: "calendar-month" },
-  { href: "/profile", label: "nav.profile", icon: "account-circle-outline", activeIcon: "account-circle" },
 ];
-const SCREENS = ["/", "/calendar", "/profile", "/groups", "/archive"];
+const SCREENS = ["/", "/reminders", "/calendar", "/profile", "/groups", "/archive"];
 
 // At the bottom of the main screens on a phone.
 export function BottomMenu() {

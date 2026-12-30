@@ -17,6 +17,7 @@ type Icon = keyof typeof MaterialCommunityIcons.glyphMap;
 
 const ITEMS: { route: string; label: string; icon: Icon }[] = [
   { route: "index", label: "nav.birthdays", icon: "cake-variant-outline" },
+  { route: "reminders", label: "nav.reminders", icon: "bell-outline" },
   { route: "calendar", label: "nav.calendar", icon: "calendar-month-outline" },
   { route: "groups", label: "nav.groups", icon: "account-group-outline" },
   { route: "archive", label: "nav.archive", icon: "archive-outline" },
@@ -35,7 +36,7 @@ export function DrawerContent({ state, navigation }: DrawerContentComponentProps
   return <SideMenu current={state.routes[state.index]?.name} go={go} />;
 }
 
-const PATHS = { index: "/", calendar: "/calendar", groups: "/groups", archive: "/archive", profile: "/profile" } as const;
+const PATHS = { index: "/", reminders: "/reminders", calendar: "/calendar", groups: "/groups", archive: "/archive", profile: "/profile" } as const;
 
 // Always there on a computer, next to every screen.
 export function Sidebar() {

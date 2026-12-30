@@ -24,6 +24,7 @@ export default function DrawerLayout() {
           }}
         >
           <Drawer.Screen name="index" />
+          <Drawer.Screen name="reminders" />
           <Drawer.Screen name="calendar" />
           <Drawer.Screen name="groups" />
           <Drawer.Screen name="archive" />

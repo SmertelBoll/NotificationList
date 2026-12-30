@@ -1,6 +1,6 @@
 import type { EventItem, Person } from "./types";
 import { compareIso, toLocalDate } from "../utils/dates.ts";
-import { datesOf } from "./repeats.ts";
+import { datesOf, nextDate } from "./repeats.ts";
 
 // Dates of birthdays and what the list and the calendar show.
 
@@ -59,6 +59,8 @@ const nameOf = (item: Occasion) => (item.kind === "person" ? item.person.name : 
 // Events with a time go by it, after the birthdays of the day.
 const orderOf = (item: Occasion) => (item.kind === "person" ? "0" : `1${item.event.time ?? ""}`);
 
+const byDate = (a: Occasion, b: Occasion) => compareIso(a.date, b.date) || compareIso(orderOf(a), orderOf(b)) || nameOf(a).localeCompare(nameOf(b));
+
 // Everything of one year, by date.
 export const occasionsOfYear = (people: Person[], events: EventItem[], year: number, leapDay: LeapDay): Occasion[] => {
   const list: Occasion[] = [];
@@ -71,31 +73,36 @@ export const occasionsOfYear = (people: Person[], events: EventItem[], year: num
   for (const event of events) {
     for (const date of datesOf(event, `${year}-01-01`, `${year}-12-31`)) list.push({ key: event.repeat ? `${event.id}:${date}` : event.id, date, kind: "event", event });
   }
-  return list.sort((a, b) => compareIso(a.date, b.date) || compareIso(orderOf(a), orderOf(b)) || nameOf(a).localeCompare(nameOf(b)));
+  return list.sort(byDate);
 };
 
 export type MonthBlock = { key: string; year: number; month: number; items: Occasion[] };
 
-// The Birthdays list: from today on, `years` years ahead, one block per month that has anything.
-// A regular event is there once, with its next date: a daily one would bury the rest.
-export const upcomingMonths = (people: Person[], events: EventItem[], today: string, years: number, leapDay: LeapDay): MonthBlock[] => {
+const byMonth = (items: Occasion[]) => {
   const blocks: MonthBlock[] = [];
-  const shown = new Set<string>();
-  const thisYear = Number(today.slice(0, 4));
-  for (let year = thisYear; year <= thisYear + years; year += 1) {
-    for (const item of occasionsOfYear(people, events, year, leapDay)) {
-      if (item.date < today) continue;
-      if (item.kind === "event" && item.event.repeat) {
-        if (shown.has(item.event.id)) continue;
-        shown.add(item.event.id);
-      }
-      const key = item.date.slice(0, 7);
-      if (blocks.at(-1)?.key !== key) blocks.push({ key, year, month: Number(key.slice(5)) - 1, items: [] });
-      blocks.at(-1)!.items.push(item);
-    }
+  for (const item of items) {
+    const key = item.date.slice(0, 7);
+    if (blocks.at(-1)?.key !== key) blocks.push({ key, year: Number(key.slice(0, 4)), month: Number(key.slice(5)) - 1, items: [] });
+    blocks.at(-1)!.items.push(item);
   }
   return blocks;
 };
+
+// The Birthdays list: from today on, `years` years ahead, one block per month that has anything.
+export const upcomingBirthdays = (people: Person[], today: string, years: number, leapDay: LeapDay) => {
+  const thisYear = Number(today.slice(0, 4));
+  const all = Array.from({ length: years + 1 }, (_, i) => occasionsOfYear(people, [], thisYear + i, leapDay)).flat();
+  return byMonth(all.filter((item) => item.date >= today));
+};
+
+// The Reminders list: a regular event is there once, with its next date, as a daily one would bury the rest.
+export const upcomingEvents = (events: EventItem[], now: Date) =>
+  byMonth(
+    events
+      .filter((event) => !isPast(event, now))
+      .map((event): Occasion => ({ key: event.id, date: nextDate(event, now), kind: "event", event }))
+      .sort(byDate)
+  );
 
 // "Кума Оля" -> "К"; an emoji or a letter with marks stays whole.
 export const initialOf = (name: string) => (Array.from(name.trim())[0] ?? "?").toLocaleUpperCase();

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { ageOn, birthdayIn, dayMarks, daysBetween, initialOf, isMilestone, isPast, nextBirthday, occasionsOfYear, upcomingMonths } from "../src/data/birthdays.ts";
+import { ageOn, birthdayIn, dayMarks, daysBetween, initialOf, isMilestone, isPast, nextBirthday, occasionsOfYear, upcomingBirthdays, upcomingEvents } from "../src/data/birthdays.ts";
 import { personPlan, planMoments, planOf, planReminders, PRESETS } from "../src/data/reminders.ts";
 import { planImport } from "../src/data/importing.ts";
 import { datesOf, nextDate, REPEATS } from "../src/data/repeats.ts";
@@ -33,10 +33,10 @@ describe("birthdays", () => {
     assert.deepEqual(["  оля", "🎂 x", ""].map(initialOf), ["О", "🎂", "?"]);
   });
   it("months go on for years, starting today, and skip empty ones", () => {
-    const blocks = upcomingMonths([person(), person({ id: "q", day: 1, month: 12 })], [event()], "2026-12-30", 2, "feb28");
+    const blocks = upcomingBirthdays([person(), person({ id: "q", day: 30, month: 12 }), person({ id: "r", day: 1, month: 12 })], "2026-12-30", 2, "feb28");
     assert.deepEqual(blocks.map((b) => b.key), ["2026-12", "2027-01", "2027-12", "2028-01", "2028-12"]);
     assert.equal(blocks[0].items.length, 1);
-    assert.equal(new Set(blocks.flatMap((b) => b.items.map((i) => i.key))).size, 5);
+    assert.equal(new Set(blocks.flatMap((b) => b.items.map((i) => i.key))).size, 7);
   });
   it("nobody is in the calendar before being born", () => assert.equal(occasionsOfYear([person()], [], 1996, "feb28").length, 0));
   it("a crowded day shows three marks and the rest as a number", () => {
@@ -68,7 +68,8 @@ describe("regular events", () => {
   });
   it("once in the list, every time in the calendar", () => {
     const daily = event({ repeat: every("day") });
-    assert.equal(upcomingMonths([], [daily], "2027-01-05", 1, "feb28").flatMap((b) => b.items).length, 1);
+    const list = upcomingEvents([event({ id: "far", date: "2040-02-01" }), event({ id: "over" }), event({ ...daily, id: "daily" })], new Date(2027, 0, 5, 20));
+    assert.deepEqual(list.map((b) => [b.key, b.items.map((i) => [i.key, i.date])]), [["2027-01", [["daily", "2027-01-06"]]], ["2040-02", [["far", "2040-02-01"]]]]);
     const year = occasionsOfYear([], [daily], 2027, "feb28");
     assert.deepEqual([year.length, new Set(year.map((i) => i.key)).size], [365, 365]);
   });

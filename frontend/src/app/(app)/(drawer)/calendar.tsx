@@ -25,7 +25,7 @@ import { withSkeleton } from "@/components/withSkeleton";
 const YEARS_BACK = 1;
 const YEARS_AHEAD = 5;
 
-const MENU_SCREENS = ["/", "/groups", "/archive", "/profile"];
+const MENU_SCREENS = ["/", "/reminders", "/groups", "/archive", "/profile"];
 
 type Month = { key: string; year: number; month: number };
 
