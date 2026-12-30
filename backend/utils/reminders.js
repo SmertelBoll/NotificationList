@@ -88,10 +88,11 @@ export const dueReminders = ({ people, groups, events }, settings, { from, to, t
 
   for (const person of people) {
     const id = person._id ?? person.id;
-    const plan = person.reminder ?? byId.get(person.groupId)?.reminder ?? settings.birthdayReminder;
+    const group = byId.get(person.groupId);
+    const plan = person.reminder ?? group?.reminder ?? settings.birthdayReminder;
     for (const date of nextBirthdays(person, today, settings.leapDay)) {
       if (person.doneYear === Number(date.slice(0, 4))) continue;
-      add(plan, date, null, { id: `p:${id}:${date}`, kind: "person", item: person, itemId: id, age: ageOn(person, date) });
+      add(plan, date, null, { id: `p:${id}:${date}`, kind: "person", item: person, itemId: id, age: ageOn(person, date), groupName: group?.name });
     }
   }
   for (const event of events) {

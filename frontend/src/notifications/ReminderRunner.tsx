@@ -40,7 +40,9 @@ export function ReminderRunner() {
       : [];
 
     const text = (item: PlannedReminder) => {
-      const name = item.kind === "person" ? item.person.name : item.event.title;
+      // The group tells apart two people of the same name.
+      const group = item.kind === "person" ? groups.find(({ id }) => id === item.person.groupId) : undefined;
+      const name = item.kind === "event" ? item.event.title : group ? `${item.person.name} (${group.name})` : item.person.name;
       const left = item.daysLeft === null ? "Hour" : item.daysLeft === 0 ? "Today" : item.daysLeft === 1 ? "Tomorrow" : "InDays";
       const details =
         item.kind === "person"

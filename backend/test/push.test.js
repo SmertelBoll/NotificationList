@@ -58,6 +58,23 @@ const runFrom = async (from, to) => {
 };
 
 describe("reminders", () => {
+  it("name the person's group, and no group that is gone", async () => {
+    const user = await newUser("groups", [
+      ["groups", 50, { name: "AJAX", icon: "star", color: "#42a5f5", reminder: null }],
+      ["people", 51, person({ name: "Даня", groupId: id(50) })],
+      ["people", 52, person({ name: "Оля" })],
+      ["people", 53, person({ name: "Катя", groupId: id(59) })],
+    ]);
+    await http.patch("/me", { language: "uk" }, user.accessToken);
+    await http.put("/push/subscription", subscription("groups"), user.accessToken);
+    await runFrom("2027-03-10T06:59:00Z", "2027-03-10T07:00:10Z");
+    assert.deepEqual(sent.map((item) => item.title).sort(), [
+      "🎂 Даня (AJAX): сьогодні день народження!",
+      "🎂 Катя: сьогодні день народження!",
+      "🎂 Оля: сьогодні день народження!",
+    ]);
+  });
+
   it("come at the user's time in each device's time zone, once, also after a restart", async () => {
     const user = await newUser("time", [["people", 1, person()]]);
     await http.patch("/me", { language: "uk" }, user.accessToken);
