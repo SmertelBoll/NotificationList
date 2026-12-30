@@ -173,6 +173,8 @@
   "nav.birthdays": "Дні народження",
   "nav.reminders": "Нагадування",
   "nav.calendar": "Календар",
+  "nav.people": "Люди",
+  "people.empty": "Ще нікого немає",
   "nav.groups": "Групи",
   "nav.archive": "Архів",
   "common.done": "Готово",

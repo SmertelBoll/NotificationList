@@ -169,6 +169,8 @@
   "nav.birthdays": "Geburtstage",
   "nav.reminders": "Erinnerungen",
   "nav.calendar": "Kalender",
+  "nav.people": "Personen",
+  "people.empty": "Noch niemand da",
   "nav.groups": "Gruppen",
   "nav.archive": "Archiv",
   "common.done": "Fertig",

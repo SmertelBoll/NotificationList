@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { useState } from "react";
-import { FlatList, ScrollView, View } from "react-native";
+import { FlatList, View } from "react-native";
 import type { IconName } from "@/constants/appearance";
 import type { MonthBlock } from "@/data/birthdays";
 import { useGroupMap } from "@/data/look";
@@ -12,10 +11,8 @@ import { useBottomSpace } from "@/utils/useBottomSpace";
 import { AppText } from "./AppText";
 import { EmptyState } from "./EmptyState";
 import { Fab } from "./Fab";
-import { HeaderSearchInput } from "./HeaderSearchInput";
-import { IconButton } from "./IconButton";
 import { OccasionRow } from "./OccasionRow";
-import { ScreenHeader } from "./ScreenHeader";
+import { SearchHeader } from "./SearchHeader";
 
 type Props = {
   title: string;
@@ -38,32 +35,10 @@ export function UpcomingScreen({ title, months, today, query, onQuery, filters, 
   const { t, lang } = useI18n();
   const bottomSpace = useBottomSpace();
   const groups = useGroupMap();
-  const [searching, setSearching] = useState(false);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScreenHeader
-        title={title}
-        center={searching ? <HeaderSearchInput value={query} onChangeText={onQuery} placeholder={t("common.search")} /> : undefined}
-        right={
-          <IconButton
-            plain
-            size={44}
-            icon={searching ? "close" : "magnify"}
-            label={t(searching ? "common.close" : "common.search")}
-            onPress={() => {
-              setSearching(!searching);
-              onQuery("");
-            }}
-          />
-        }
-      >
-        {filters && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs }}>
-            {filters}
-          </ScrollView>
-        )}
-      </ScreenHeader>
+      <SearchHeader title={title} query={query} onQuery={onQuery} filters={filters} />
       <FlatList
         data={months}
         keyExtractor={(month) => month.key}

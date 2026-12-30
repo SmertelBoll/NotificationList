@@ -173,6 +173,8 @@
   "nav.birthdays": "Urodziny",
   "nav.reminders": "Przypomnienia",
   "nav.calendar": "Kalendarz",
+  "nav.people": "Osoby",
+  "people.empty": "Nikogo jeszcze nie ma",
   "nav.groups": "Grupy",
   "nav.archive": "Archiwum",
   "common.done": "Gotowe",

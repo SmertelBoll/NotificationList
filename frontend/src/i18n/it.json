@@ -171,6 +171,8 @@
   "nav.birthdays": "Compleanni",
   "nav.reminders": "Promemoria",
   "nav.calendar": "Calendario",
+  "nav.people": "Persone",
+  "people.empty": "Ancora nessuno",
   "nav.groups": "Gruppi",
   "nav.archive": "Archivio",
   "common.done": "Fatto",
