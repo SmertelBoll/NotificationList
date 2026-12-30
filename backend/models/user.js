@@ -17,8 +17,8 @@ const UserSchema = new mongoose.Schema(
       notifications: { type: Boolean, default: true },
       reminderTime: { type: String, default: "09:00" },
       // Reminder plans (validations/common.js) for people and events that have none of their own.
-      birthdayReminder: { type: mongoose.Schema.Types.Mixed, default: () => ({ preset: "weekAndDay", days: [7, 1, 0], hourBefore: false, time: null }) },
-      eventReminder: { type: mongoose.Schema.Types.Mixed, default: () => ({ preset: "dayBefore", days: [1, 0], hourBefore: false, time: null }) },
+      birthdayReminder: { type: mongoose.Schema.Types.Mixed, default: () => ({ preset: "custom", days: [7, 1, 0], hourBefore: false, time: null }) },
+      eventReminder: { type: mongoose.Schema.Types.Mixed, default: () => ({ preset: "custom", days: [1, 0], hourBefore: false, time: null }) },
       showAge: { type: Boolean, default: true },
       // One-time events among the birthdays, in the list and in the calendar.
       showEvents: { type: Boolean, default: true },

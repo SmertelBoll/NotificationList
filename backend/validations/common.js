@@ -18,7 +18,7 @@ export const localDate = z
 // A birthday: the year is optional. Without it 29 February is allowed; with it the date must exist.
 export const isBirthday = ({ day, month, year }) => day <= daysInMonth(year ?? 2000, month);
 
-// When to remind. `preset` names the ready-made type, for the app to show; what counts is `days`: how many days before
+// When to remind. `preset` is left from the ready-made types there once were; what counts is `days`: how many days before
 // the date, 0 = on the day itself. time null = the user's usual reminder time. hourBefore: events with a time only.
 export const reminderPlan = z.object({
   preset: z.string().trim().min(1).max(32),

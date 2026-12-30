@@ -111,7 +111,7 @@ function GroupForm({ initial, existing }: { initial: FormValues; existing: Group
             kind="birthday"
             value={values.reminder}
             onChange={(reminder) => set({ reminder })}
-            inherited={{ label: t("reminders.asDefault"), plan: settings.birthdayReminder }}
+            usual={settings.birthdayReminder}
           />
           <AppText variant="caption" secondary>
             {t("groups.reminderHint")}

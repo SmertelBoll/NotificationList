@@ -157,9 +157,8 @@ function PersonForm({ initial, existing }: { initial: FormValues; existing: Pers
           kind="birthday"
           value={values.reminder}
           onChange={(reminder) => set({ reminder })}
-          inherited={
-            group?.reminder ? { label: t("reminders.asGroup", { name: group.name }), plan: group.reminder } : { label: t("reminders.asDefault"), plan: settings.birthdayReminder }
-          }
+          usual={group?.reminder ?? settings.birthdayReminder}
+          group={group?.name}
         />
         {existing && nextYear !== null && (
           <View>

@@ -1,14 +1,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { ageOn, birthdayIn, dayMarks, daysBetween, initialOf, isMilestone, isPast, nextBirthday, occasionsOfYear, upcomingBirthdays, upcomingEvents } from "../src/data/birthdays.ts";
-import { personPlan, planMoments, planOf, planReminders, PRESETS } from "../src/data/reminders.ts";
+import { personPlan, planMoments, planOf, planReminders } from "../src/data/reminders.ts";
 import { planImport } from "../src/data/importing.ts";
 import { datesOf, nextDate, REPEATS } from "../src/data/repeats.ts";
 import type { EventItem, Group, Person } from "../src/data/types.ts";
 
 const person = (over: Partial<Person> = {}): Person => ({ id: "p", name: "Оля", day: 5, month: 1, year: 1997, groupId: null, reminder: null, note: "", doneYear: null, ...over });
 const event = (over: Partial<EventItem> = {}): EventItem => ({ id: "e", title: "Concert", date: "2026-12-30", time: "19:00", color: "#42a5f5", reminder: null, note: "", ...over });
-const defaults = { reminderTime: "09:00", birthdayReminder: planOf("weekAndDay"), eventReminder: planOf("dayBefore") };
+const defaults = { reminderTime: "09:00", birthdayReminder: planOf([7, 1, 0]), eventReminder: planOf([1, 0]) };
 const local = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
 
 describe("birthdays", () => {
@@ -78,7 +78,7 @@ describe("regular events", () => {
       planReminders({ people: [], groups: [], events: [event({ time: "08:00", repeat, reminder })] }, defaults, { now: new Date(2027, 0, 5, 7).getTime(), today: "2027-01-05", leapDay: "feb28", limit: 3 }).map((r) => local(r.when));
     assert.deepEqual(at8(every("day")), ["2027-1-5 8:00", "2027-1-6 8:00", "2027-1-7 8:00"]);
     assert.deepEqual(at8(every("week")), ["2027-1-5 9:00", "2027-1-6 8:00", "2027-1-12 9:00"]);
-    assert.deepEqual(at8(every("day"), planOf("sameDay", "07:30")), ["2027-1-5 7:30", "2027-1-6 7:30", "2027-1-7 7:30"]);
+    assert.deepEqual(at8(every("day"), planOf([0], "07:30")), ["2027-1-5 7:30", "2027-1-6 7:30", "2027-1-7 7:30"]);
   });
   it("offered repeats are different", () => assert.equal(new Set(REPEATS.map((r) => JSON.stringify(r))).size, REPEATS.length));
 });
@@ -87,13 +87,13 @@ describe("reminders", () => {
   const now = new Date(2026, 11, 30, 12).getTime();
   const options = { now, today: "2026-12-30", leapDay: "feb28" as const, limit: 60 };
   it("weekly for four weeks, then the day", () => {
-    assert.deepEqual(planMoments(planOf("monthWeekly"), "2027-03-29", "09:00").map((m) => local(m.when)), ["2027-3-1 9:00", "2027-3-8 9:00", "2027-3-15 9:00", "2027-3-22 9:00", "2027-3-29 9:00"]);
+    assert.deepEqual(planMoments(planOf([28, 21, 14, 7, 0]), "2027-03-29", "09:00").map((m) => local(m.when)), ["2027-3-1 9:00", "2027-3-8 9:00", "2027-3-15 9:00", "2027-3-22 9:00", "2027-3-29 9:00"]);
   });
   it("own type wins over the group's, the group's over the default", () => {
-    const groups = new Map([["g", { id: "g", name: "", icon: "", color: "", reminder: planOf("gift") } as Group]]);
-    assert.equal(personPlan(person({ groupId: "g", reminder: planOf("none") }), groups, defaults).preset, "none");
-    assert.equal(personPlan(person({ groupId: "g" }), groups, defaults).preset, "gift");
-    assert.equal(personPlan(person({ groupId: "deleted" }), groups, defaults).preset, "weekAndDay");
+    const groups = new Map([["g", { id: "g", name: "", icon: "", color: "", reminder: planOf([28, 7, 0]) } as Group]]);
+    assert.deepEqual(personPlan(person({ groupId: "g", reminder: planOf([]) }), groups, defaults).days, []);
+    assert.deepEqual(personPlan(person({ groupId: "g" }), groups, defaults).days, [28, 7, 0]);
+    assert.deepEqual(personPlan(person({ groupId: "deleted" }), groups, defaults).days, [7, 1, 0]);
   });
   it("only what is ahead, in order; done birthdays are quiet until next year", () => {
     const list = planReminders({ people: [person()], groups: [], events: [] }, defaults, options);
@@ -102,17 +102,16 @@ describe("reminders", () => {
     assert.equal(done[0].date, "2028-01-05");
   });
   it("an event's reminders never come after it, and an hour ahead works", () => {
-    assert.equal(planMoments(planOf("sameDay"), "2027-01-05", "09:00", "08:00").length, 0);
-    assert.deepEqual(planMoments(planOf("hourBefore"), "2027-01-05", "09:00", "00:30").map((m) => local(m.when)), ["2027-1-4 23:30"]);
-    assert.equal(planMoments(planOf("hourBefore"), "2027-01-05", "09:00", null).length, 0);
+    assert.equal(planMoments(planOf([0]), "2027-01-05", "09:00", "08:00").length, 0);
+    assert.deepEqual(planMoments(planOf([], null, true), "2027-01-05", "09:00", "00:30").map((m) => local(m.when)), ["2027-1-4 23:30"]);
+    assert.equal(planMoments(planOf([], null, true), "2027-01-05", "09:00", null).length, 0);
   });
   it("ids are unique and the limit holds", () => {
-    const people = Array.from({ length: 50 }, (_, i) => person({ id: String(i), reminder: planOf("gift") }));
+    const people = Array.from({ length: 50 }, (_, i) => person({ id: String(i), reminder: planOf([28, 21, 14, 7, 3, 2, 1, 0]) }));
     const list = planReminders({ people, groups: [], events: [event()] }, defaults, options);
     assert.equal(list.length, 60);
     assert.equal(new Set(list.map((r) => r.id)).size, 60);
   });
-  it("preset days are valid", () => PRESETS.forEach((p) => assert.ok(p.days.every((d, i) => d >= 0 && (i === 0 || d < p.days[i - 1])))));
 });
 
 describe("import", () => {

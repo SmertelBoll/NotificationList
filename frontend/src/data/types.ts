@@ -8,8 +8,8 @@ type Base = {
   updatedAt?: string;
 };
 
-// When to remind: `days` before the date (0 = on the day). `preset` only names the ready-made type for the app to
-// show. time null = the user's usual reminder time. hourBefore: events with a time only.
+// When to remind: `days` before the date (0 = on the day). `preset` is left from the ready-made types there once
+// were; the server still asks for it. time null = the user's usual reminder time. hourBefore: events with a time only.
 export type ReminderPlan = { preset: string; days: number[]; hourBefore: boolean; time: string | null };
 
 export type Group = Base & {

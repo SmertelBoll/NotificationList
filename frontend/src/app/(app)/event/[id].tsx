@@ -152,7 +152,7 @@ function EventForm({ initial, existing }: { initial: FormValues; existing: Event
           kind="event"
           value={values.reminder}
           onChange={(reminder) => set({ reminder })}
-          inherited={{ label: t("reminders.asDefault"), plan: settings.eventReminder }}
+          usual={settings.eventReminder}
         />
         <TextField
           label={t("common.note")}

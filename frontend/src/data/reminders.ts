@@ -3,37 +3,19 @@ import { addDays } from "../utils/dates.ts";
 import { datesOf, repeatDays } from "./repeats.ts";
 import { ageOn, occurrencesFrom, type LeapDay } from "./birthdays.ts";
 
-// The ready-made reminder types, from "nothing" to "start two months ahead". Names and hints: "plan.<id>" and
-// "plan.<id>.hint" in the dictionary. Days are counted back from the date; 0 is the day itself.
-export const PRESETS: { id: string; days: number[]; hourBefore?: boolean; eventOnly?: boolean }[] = [
-  { id: "none", days: [] },
-  { id: "sameDay", days: [0] },
-  { id: "hourBefore", days: [], hourBefore: true, eventOnly: true },
-  { id: "dayBeforeOnly", days: [1] },
-  { id: "dayBefore", days: [1, 0] },
-  { id: "threeDaily", days: [3, 2, 1, 0] },
-  { id: "weekAndDay", days: [7, 1, 0] },
-  { id: "weekDaily", days: [7, 6, 5, 4, 3, 2, 1, 0] },
-  { id: "twoWeeks", days: [14, 7, 3, 1, 0] },
-  { id: "monthWeekly", days: [28, 21, 14, 7, 0] },
-  { id: "gift", days: [28, 21, 14, 7, 3, 2, 1, 0] },
-  { id: "twoMonths", days: [60, 45, 30, 21, 14, 7, 3, 1, 0] },
-];
-export const CUSTOM_PRESET = "custom";
-// Offered as buttons when the user puts a type together by hand.
-export const CUSTOM_DAYS = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 28, 30, 45, 60, 90];
+// The days offered as buttons, counted back from the date; 0 is the day itself. There are no ready-made types: the
+// user puts every plan together.
+export const DAY_CHOICES = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 28, 30, 45, 60, 90];
 
-export const planOf = (id: string, time: string | null = null): ReminderPlan => {
-  const preset = PRESETS.find((item) => item.id === id);
-  return { preset: id, days: [...(preset?.days ?? [])], hourBefore: preset?.hourBefore ?? false, time };
-};
+export const planOf = (days: number[], time: string | null = null, hourBefore = false): ReminderPlan => ({ preset: "custom", days, hourBefore, time });
 
-export const DEFAULT_BIRTHDAY_PLAN = planOf("weekAndDay");
-export const DEFAULT_EVENT_PLAN = planOf("dayBefore");
+// Until the user picks their own in the settings.
+export const DEFAULT_BIRTHDAY_PLAN = planOf([7, 1, 0]);
+export const DEFAULT_EVENT_PLAN = planOf([1, 0]);
 
 export type ReminderDefaults = { reminderTime: string; birthdayReminder: ReminderPlan; eventReminder: ReminderPlan };
 
-// A person's own type, else their group's, else the user's default.
+// A person's own plan, else their group's, else the user's default.
 export const personPlan = (person: Person, groups: Map<string, Group>, defaults: ReminderDefaults) =>
   person.reminder ?? (person.groupId ? groups.get(person.groupId)?.reminder : null) ?? defaults.birthdayReminder;
 
@@ -55,7 +37,7 @@ const daysFor = (days: number[], repeat: Repeat | null | undefined) => {
 
 // Moments of one plan for one date, earliest first. daysLeft null: the "in an hour" reminder.
 // An event's reminders never come after the event itself. A regular one with a time (medicine at 8:00) reminds on the
-// day at that very time, unless the type has a time of its own.
+// day at that very time, unless the plan has a time of its own.
 export const planMoments = (plan: ReminderPlan, date: string, usualTime: string, eventTime: string | null = null, repeat: Repeat | null = null) => {
   const time = plan.time ?? usualTime;
   const start = eventTime ? momentOf(date, eventTime) : null;

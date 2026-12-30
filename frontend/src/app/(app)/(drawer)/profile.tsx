@@ -177,8 +177,8 @@ function ProfileScreen() {
             <>
               <DeviceNotifications />
               <TimeField label={t("settings.reminderTime")} value={time ?? settings.reminderTime} onChange={changeTime} onBlur={() => setTime(null)} />
-              <ReminderField label={t("settings.birthdayReminder")} kind="birthday" value={settings.birthdayReminder} onChange={(plan) => plan && setSetting("birthdayReminder", plan)} />
-              <ReminderField label={t("settings.eventReminder")} kind="event" value={settings.eventReminder} onChange={(plan) => plan && setSetting("eventReminder", plan)} />
+              <ReminderField label={t("settings.birthdayReminder")} kind="birthday" value={settings.birthdayReminder} usual={settings.birthdayReminder} onChange={(plan) => plan && setSetting("birthdayReminder", plan)} />
+              <ReminderField label={t("settings.eventReminder")} kind="event" value={settings.eventReminder} usual={settings.eventReminder} onChange={(plan) => plan && setSetting("eventReminder", plan)} />
               <AppText variant="caption" secondary>
                 {t("settings.remindersHint")}
               </AppText>
